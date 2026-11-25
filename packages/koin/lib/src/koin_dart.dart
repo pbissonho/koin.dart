@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'definition/parameter.dart';
 import 'internal/exceptions.dart';
 
@@ -19,6 +20,7 @@ import 'koin_component.dart';
 /// limitations under the License.
 ///
 
+import 'instance/resolution_stack.dart';
 import 'logger.dart';
 import 'module.dart';
 import 'observer/observer.dart';
@@ -35,6 +37,10 @@ class Koin with ScopedComponentMixin {
   late final ScopeRegistry _scopeRegistry;
   late Logger logger;
   late LoggerObserver loggerObserver;
+
+  /// Detects circular dependencies while instances are created.
+  @internal
+  final ResolutionStack resolutionStack = ResolutionStack();
   final Set<ScopeObserver> _scopeObserves = <ScopeObserver>{};
   final Set<Module> _modules = <Module>{};
 

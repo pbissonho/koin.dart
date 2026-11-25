@@ -6,12 +6,12 @@ import 'package:test/test.dart';
 import '../components.dart';
 
 void main() {
-  test('description', () {
+  test('unknown definition', () {
     var app = koinApplication((app) {});
 
     expect(
       () => app.koin.get<ComponentA>(),
-      throwsA((value) => value is NoBeanDefFoundException),
+      throwsA(isA<NoBeanDefFoundException>()),
     );
   });
 
@@ -22,18 +22,7 @@ void main() {
 
     expect(
       () => app.koin.get<ComponentB>(),
-      throwsA((value) => value is InstanceCreationException),
-    );
-  });
-
-  test('unknown linked dependency', () {
-    var app = koinApplication((app) {
-      app.module(module()..single((s) => ComponentB(s.get())));
-    });
-
-    expect(
-      () => app.koin.get<ComponentB>(),
-      throwsA((value) => value is InstanceCreationException),
+      throwsA(isA<InstanceCreationException>()),
     );
   });
 
@@ -44,23 +33,24 @@ void main() {
 
     expect(
       () => app.koin.get<Boom>(),
-      throwsA((value) => value is InstanceCreationException),
+      throwsA(isA<InstanceCreationException>()),
     );
   });
 
-  // TODO
-  // Analyze a way to treat
-  /*
   test('cycle error', () {
     var app = koinApplication((app) {
-      app.module(module()
-        ..single((s) => CycleA(s.get()))
-        ..single((s) => CycleB(s.get())));
+      app.module(
+        module()
+          ..single((s) => CycleA(s.get()))
+          ..single((s) => CycleB(s.get())),
+      );
     });
 
-    expect(() => app.koin.get<CycleA>(),
-        throwsA((value) => value is StackOverflowError));
-  });*/
+    expect(
+      () => app.koin.get<CycleA>(),
+      throwsA(isA<CircularDependencyException>()),
+    );
+  });
 }
 
 class Boom {

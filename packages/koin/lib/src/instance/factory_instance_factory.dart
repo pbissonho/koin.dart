@@ -26,6 +26,12 @@ import 'instance_factory.dart';
 class FactoryInstanceFactory<T> extends InstanceFactory<T> {
   FactoryInstanceFactory(Koin koin, ProviderDefinition<T> beanDefinition)
     : super(koin: koin, beanDefinition: beanDefinition);
+
+  /// A new instance is created on every request, so a definition may build a
+  /// recursive structure such as a tree.
+  @override
+  bool get allowsRecursiveCreation => true;
+
   @override
   void dispose() {
     beanDefinition.onDispose.runCallbackUninitializedValue();

@@ -50,6 +50,16 @@ class InstanceCreationException extends KoinException {
     : super('$msg : $exceptionMessage');
 }
 
+/// Thrown when a definition needs itself, directly or through other
+/// definitions.
+class CircularDependencyException extends KoinException {
+  /// The types being created, from the first one to the one requested again.
+  final List<Type> path;
+
+  CircularDependencyException(this.path)
+    : super('Circular dependency detected: ${path.join(' -> ')}');
+}
+
 class KoinAppAlreadyStartedException extends KoinException {
   KoinAppAlreadyStartedException(super.msg);
 }

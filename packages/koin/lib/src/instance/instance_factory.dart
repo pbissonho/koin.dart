@@ -46,7 +46,14 @@ abstract class InstanceFactory<T> {
     try {
       final parameter = context.parameter;
       koin.loggerObserver.onCreate(this);
-      return beanDefinition.definition.create(parameter, context.scope);
+      return koin.resolutionStack.track(
+        this,
+        () => beanDefinition.definition.create(parameter, context.scope),
+      );
+    } on CircularDependencyException {
+      // Already describes the whole path; wrapping it at every level of the
+      // cycle would only bury it.
+      rethrow;
     } catch (error, stackTrace) {
       koin.logger.error(
         'Instance creation error: could not create instance for '
@@ -64,6 +71,13 @@ abstract class InstanceFactory<T> {
       );
     }
   }
+
+  /// Whether creating an instance may, directly or indirectly, ask this same
+  /// factory for another instance.
+  ///
+  /// False for factories that hold one shared instance: asking for it while
+  /// it is being created is a circular dependency.
+  bool get allowsRecursiveCreation => false;
 
   ///
   /// Release the held instance (if hold)
