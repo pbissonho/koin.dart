@@ -47,14 +47,20 @@ abstract class InstanceFactory<T> {
       final parameter = context.parameter;
       koin.loggerObserver.onCreate(this);
       return beanDefinition.definition.create(parameter, context.scope);
-    } catch (erro) {
+    } catch (error, stackTrace) {
       koin.logger.error(
-        '''
-Instance creation error : could not create instance for $beanDefinition: ${erro.toString()}''',
+        'Instance creation error: could not create instance for '
+        '$beanDefinition: $error',
       );
-      throw InstanceCreationException(
-        'Could not create instance for $beanDefinition',
-        erro.toString(),
+      // Keep the original error and stack trace so the failing line inside
+      // the definition stays visible.
+      Error.throwWithStackTrace(
+        InstanceCreationException(
+          'Could not create instance for $beanDefinition',
+          error.toString(),
+          cause: error,
+        ),
+        stackTrace,
       );
     }
   }

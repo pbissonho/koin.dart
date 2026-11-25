@@ -40,9 +40,13 @@ class DefinitionParameterException extends KoinException {
 }
 
 class InstanceCreationException extends KoinException {
-  String exceptionMessage;
+  /// The message of [cause].
+  final String exceptionMessage;
 
-  InstanceCreationException(String msg, this.exceptionMessage)
+  /// The error thrown by the definition while creating the instance.
+  final Object? cause;
+
+  InstanceCreationException(String msg, this.exceptionMessage, {this.cause})
     : super('$msg : $exceptionMessage');
 }
 
