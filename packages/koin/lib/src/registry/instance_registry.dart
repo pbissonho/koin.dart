@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import '../scope/scope.dart';
 
 import '../koin_dart.dart';
+import '../definition/definition_key.dart';
 import '../definition/provider_definition.dart';
 import '../instance/instance_factory.dart';
 import '../instance/instance_context.dart';
@@ -18,7 +19,7 @@ class InstanceRegistry {
   final Koin koin;
   final Scope _scope;
 
-  final _instances = <String, InstanceFactory<Object?>>{};
+  final _instances = <DefinitionKey, InstanceFactory<Object?>>{};
 
   InstanceRegistry(this.koin, this._scope);
 
@@ -40,7 +41,7 @@ class InstanceRegistry {
     var defOverride = definition.options.override || override;
     var instanceFactory = createInstanceFactory(koin, definition);
     saveInstance(
-      indexKey(definition.primaryType, definition.qualifier),
+      DefinitionKey(definition.primaryType, definition.qualifier),
       instanceFactory,
       override: defOverride,
     );
@@ -48,13 +49,13 @@ class InstanceRegistry {
     for (var secondary in definition.secondaryTypes) {
       if (defOverride) {
         saveInstance(
-          indexKey(secondary, definition.qualifier),
+          DefinitionKey(secondary, definition.qualifier),
           instanceFactory,
           override: defOverride,
         );
       } else {
         saveInstanceIfPossible(
-          indexKey(secondary, definition.qualifier),
+          DefinitionKey(secondary, definition.qualifier),
           instanceFactory,
         );
       }
@@ -80,7 +81,7 @@ class InstanceRegistry {
   }
 
   void saveInstance(
-    String key,
+    DefinitionKey key,
     InstanceFactory<Object?> factory, {
     bool override = false,
   }) {
@@ -93,16 +94,19 @@ class InstanceRegistry {
     }
   }
 
-  void saveInstanceIfPossible(String key, InstanceFactory<Object?> factory) {
+  void saveInstanceIfPossible(
+    DefinitionKey key,
+    InstanceFactory<Object?> factory,
+  ) {
     if (!_instances.containsKey(key)) {
       _instances[key] = factory;
     }
   }
 
-  T? resolveInstance<T>(String indexKey, Parameter<Object?>? parameter) {
+  T? resolveInstance<T>(DefinitionKey key, Parameter<Object?>? parameter) {
     // TODO
     // Validar
-    var instance = _instances[indexKey]?.get(defaultInstanceContext(parameter));
+    var instance = _instances[key]?.get(defaultInstanceContext(parameter));
     return instance != null ? instance as T : null;
   }
 
@@ -142,8 +146,8 @@ class InstanceRegistry {
   List<InstanceFactory<Object?>> getAllFactoryAsList() =>
       _instances.values.toList();
 
-  /// Whether a definition is registered under [indexKey].
-  bool contains(String indexKey) => _instances.containsKey(indexKey);
+  /// Whether a definition is registered under [key].
+  bool contains(DefinitionKey key) => _instances.containsKey(key);
 
   S bind<S>(
     Type primaryType,

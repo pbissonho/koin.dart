@@ -18,11 +18,10 @@ import '../instance/instance_factory.dart';
 /// limitations under the License.
 ///
 
+import '../definition/definition_key.dart';
 import '../measure.dart';
 import '../registry/instance_registry.dart';
 import 'package:collection/collection.dart';
-
-import '../definition/provider_definition.dart';
 
 import 'scope_definition.dart';
 
@@ -146,7 +145,7 @@ class Scope with ScopedComponentMixin {
   /// Whether this scope, one of its linked scopes or its source can provide
   /// an instance of [type] with [qualifier], without creating it.
   bool canResolve(Type type, Qualifier? qualifier) =>
-      _instanceRegistry.contains(indexKey(type, qualifier)) ||
+      _instanceRegistry.contains(DefinitionKey(type, qualifier)) ||
       _linkedScope.any((scope) => scope.canResolve(type, qualifier)) ||
       (source != null && type == source.runtimeType);
 
@@ -186,12 +185,9 @@ class Scope with ScopedComponentMixin {
       throw ClosedScopeException('Scope $id is closed');
     }
 
-    final indexKeyCurrent = indexKey(type, qualifier);
+    final key = DefinitionKey(type, qualifier);
 
-    final instance = _instanceRegistry.resolveInstance<T>(
-      indexKeyCurrent,
-      parameter,
-    );
+    final instance = _instanceRegistry.resolveInstance<T>(key, parameter);
 
     if (instance != null) return instance;
     final inOtherScope = findInOtherScope<T>(type, qualifier, parameter);

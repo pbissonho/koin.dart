@@ -32,7 +32,8 @@ class ScopeRegistry {
 
   @protected
   @visibleForTesting
-  Map<String, ScopeDefinition> scopeDefinitions = <String, ScopeDefinition>{};
+  Map<Qualifier, ScopeDefinition> scopeDefinitions =
+      <Qualifier, ScopeDefinition>{};
   final _scopes = <String, Scope>{};
 
   Scope? _rootScope;
@@ -79,15 +80,15 @@ class ScopeRegistry {
   }
 
   void declareDefinitions(ScopeDefinition definition) {
-    if (scopeDefinitions.containsKey(definition.qualifier.value)) {
+    if (scopeDefinitions.containsKey(definition.qualifier)) {
       mergeDefinitions(definition);
     } else {
-      scopeDefinitions[definition.qualifier.value] = definition.copy();
+      scopeDefinitions[definition.qualifier] = definition.copy();
     }
   }
 
   void mergeDefinitions(ScopeDefinition definition) {
-    final existing = scopeDefinitions[definition.qualifier.value];
+    final existing = scopeDefinitions[definition.qualifier];
 
     if (existing == null) {
       throw IllegalStateException(
@@ -100,8 +101,7 @@ class ScopeRegistry {
 
   void createRootScopeDefinition() {
     final scopeDefinition = ScopeDefinition.root();
-    scopeDefinitions[ScopeDefinition.rootScopeQualifier.value] =
-        scopeDefinition;
+    scopeDefinitions[ScopeDefinition.rootScopeQualifier] = scopeDefinition;
   }
 
   void createRootScope() {
@@ -123,7 +123,7 @@ class ScopeRegistry {
       );
     }
 
-    final scopeDefinition = scopeDefinitions[qualifier.value];
+    final scopeDefinition = scopeDefinitions[qualifier];
 
     if (scopeDefinition != null) {
       final createdScope = createScopeWithDefinition(

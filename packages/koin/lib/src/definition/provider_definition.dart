@@ -197,14 +197,3 @@ class ProviderDefinition<T> {
         other.scopeDefinition == scopeDefinition;
   }
 }
-
-///
-/// Converte the 'type' and 'qualifier'
-///
-String indexKey(Type type, Qualifier? qualifier) {
-  if (qualifier?.value != null) {
-    return '${type.toString()}::${qualifier?.value}';
-  } else {
-    return type.toString();
-  }
-}

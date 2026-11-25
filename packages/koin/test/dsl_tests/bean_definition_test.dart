@@ -1,3 +1,4 @@
+import 'package:koin/src/definition/definition_key.dart';
 import 'package:koin/internals.dart';
 import 'package:koin/src/definition/definition.dart';
 import 'package:koin/src/koin_application.dart';
@@ -122,10 +123,17 @@ void main() {
     expect(instance, app.koin.get<ComponentA>());
   });
 
-  test('indexKey', () {
-    var type = ComponentA;
-    var id = indexKey(type, null);
-
-    expect(id, 'ComponentA');
+  test('definition keys compare type and qualifier', () {
+    expect(DefinitionKey(ComponentA), DefinitionKey(ComponentA));
+    expect(
+      DefinitionKey(ComponentA, named('A')),
+      DefinitionKey(ComponentA, named('A')),
+    );
+    expect(DefinitionKey(ComponentA) == DefinitionKey(ComponentB), isFalse);
+    expect(
+      DefinitionKey(ComponentA, named('A')) == DefinitionKey(ComponentA),
+      isFalse,
+    );
+    expect(DefinitionKey(ComponentA, named('A')).toString(), 'ComponentA::A');
   });
 }
