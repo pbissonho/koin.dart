@@ -96,6 +96,16 @@ class KoinApplication {
     return this;
   }
 
+  /// Allows a single or scoped instance to hold a shared instance of a scope
+  /// that can be closed before it (a captive dependency).
+  ///
+  /// By default this throws a [CaptiveDependencyException]. Only use it if
+  /// you manage those lifetimes yourself.
+  KoinApplication allowCaptiveDependencies() {
+    koin.resolutionStack.checksCaptiveDependencies = false;
+    return this;
+  }
+
   ///
   /// Create Single instances Definitions marked as createdAtStart
   ///

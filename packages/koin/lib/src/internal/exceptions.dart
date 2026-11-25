@@ -50,14 +50,54 @@ class InstanceCreationException extends KoinException {
     : super('$msg : $exceptionMessage');
 }
 
+/// A problem in how definitions depend on each other, found while an instance
+/// is created. Never wrapped in an [InstanceCreationException].
+abstract class DependencyGraphException extends KoinException {
+  DependencyGraphException(super.msg);
+}
+
 /// Thrown when a definition needs itself, directly or through other
 /// definitions.
-class CircularDependencyException extends KoinException {
+class CircularDependencyException extends DependencyGraphException {
   /// The types being created, from the first one to the one requested again.
   final List<Type> path;
 
   CircularDependencyException(this.path)
     : super('Circular dependency detected: ${path.join(' -> ')}');
+}
+
+/// Thrown when a shared instance (single or scoped) would hold a shared
+/// instance of a scope that can be closed before it.
+///
+/// A shared instance of a scope may only receive shared instances of that
+/// scope or of the scopes it is linked to (the root scope, or scopes passed to
+/// `Scope.linkTo`). Turn the check off with
+/// `KoinApplication.allowCaptiveDependencies()`.
+class CaptiveDependencyException extends DependencyGraphException {
+  /// The type of the instance being created that would hold the other one.
+  final String holderType;
+
+  /// The id of the scope that owns the holder.
+  final String holderScopeId;
+
+  /// The type of the instance that would be captured.
+  final String capturedType;
+
+  /// The id of the scope that owns the captured instance.
+  final String capturedScopeId;
+
+  CaptiveDependencyException({
+    required this.holderType,
+    required this.holderScopeId,
+    required this.capturedType,
+    required this.capturedScopeId,
+  }) : super(
+         "'$holderType' (scope '$holderScopeId') would hold '$capturedType' "
+         "from scope '$capturedScopeId', which can be closed before it and "
+         'leave a disposed instance behind. Resolve it from a scope that '
+         "lives as long as '$holderType', link scope '$holderScopeId' to "
+         "'$capturedScopeId' with linkTo, or make '$holderType' a factory.",
+       );
 }
 
 class KoinAppAlreadyStartedException extends KoinException {

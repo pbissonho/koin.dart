@@ -48,9 +48,10 @@ abstract class InstanceFactory<T> {
       koin.loggerObserver.onCreate(this);
       return koin.resolutionStack.track(
         this,
+        context.scope,
         () => beanDefinition.definition.create(parameter, context.scope),
       );
-    } on CircularDependencyException {
+    } on DependencyGraphException {
       // Already describes the whole path; wrapping it at every level of the
       // cycle would only bury it.
       rethrow;
@@ -72,12 +73,13 @@ abstract class InstanceFactory<T> {
     }
   }
 
-  /// Whether creating an instance may, directly or indirectly, ask this same
-  /// factory for another instance.
+  /// Whether every request gets the same instance (single and scoped
+  /// definitions), as opposed to a new one (factory definitions).
   ///
-  /// False for factories that hold one shared instance: asking for it while
-  /// it is being created is a circular dependency.
-  bool get allowsRecursiveCreation => false;
+  /// A shared instance cannot be requested while it is being created (a
+  /// circular dependency) and cannot hold shared instances of a scope that
+  /// may be closed before it (a captive dependency).
+  bool get isShared;
 
   ///
   /// Release the held instance (if hold)

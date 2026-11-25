@@ -30,7 +30,7 @@ class FactoryInstanceFactory<T> extends InstanceFactory<T> {
   /// A new instance is created on every request, so a definition may build a
   /// recursive structure such as a tree.
   @override
-  bool get allowsRecursiveCreation => true;
+  bool get isShared => false;
 
   @override
   void dispose() {

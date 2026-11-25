@@ -289,10 +289,13 @@ void main() {
     }
   });
 
-  test('mix definition from a scope', () {
+  // ComponentB (scope 2) holds ComponentA from the sibling scope 1: a captive
+  // dependency, which only works when explicitly allowed.
+  test('mix definition from a scope when captive dependencies are allowed', () {
     var koin =
         KoinApplication()
             .printLogger()
+            .allowCaptiveDependencies()
             .module(
               Module()
                 ..scopeWithType(named('SCOPE_1'), (scope) {

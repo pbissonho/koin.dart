@@ -142,6 +142,22 @@ class Scope with ScopedComponentMixin {
     return getWithType(type, qualifier, parameter);
   }
 
+  /// Whether instances of this scope may hold shared instances of [other]:
+  /// [other] is this scope or a scope it is linked to, directly or not.
+  ///
+  /// Linked scopes are the scopes this one resolves from (the root scope and
+  /// the ones passed to [linkTo]); they are expected to outlive it.
+  bool canHoldInstancesOf(Scope other) {
+    final visited = <Scope>{};
+    final pending = [this];
+    while (pending.isNotEmpty) {
+      final scope = pending.removeLast();
+      if (identical(scope, other)) return true;
+      if (visited.add(scope)) pending.addAll(scope._linkedScope);
+    }
+    return false;
+  }
+
   /// Whether this scope, one of its linked scopes or its source can provide
   /// an instance of [type] with [qualifier], without creating it.
   bool canResolve(Type type, Qualifier? qualifier) =>

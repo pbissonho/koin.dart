@@ -39,6 +39,9 @@ class SingleInstanceFactory<T> extends InstanceFactory<T> {
   bool get created => _state != null;
 
   @override
+  bool get isShared => true;
+
+  @override
   void dispose() {
     if (created) {
       if (_state != null) {
@@ -65,6 +68,7 @@ class SingleInstanceFactory<T> extends InstanceFactory<T> {
 
   @override
   T get(InstanceContext context) {
+    koin.resolutionStack.checkCapture(this, context.scope);
     if (!created) {
       _state = createState(context);
       onCreated?.call(this);

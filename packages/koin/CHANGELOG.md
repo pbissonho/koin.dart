@@ -36,6 +36,11 @@
   may still resolve themselves recursively.
 - Fix: instances are disposed in reverse creation order, child scopes before
   the root scope, and a single bound to several types is disposed once.
+- New, BREAKING: captive dependencies throw `CaptiveDependencyException`. A
+  single or scoped instance may only receive shared instances of its own
+  scope or of the scopes it is linked to; holding an instance of a scope that
+  can close first (e.g. a root single using `getScope(id).get()`) is now an
+  error. Turn the check off with `KoinApplication.allowCaptiveDependencies()`.
 
 
 ## 0.15.0-nullsafety.0 
