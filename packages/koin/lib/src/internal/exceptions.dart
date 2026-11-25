@@ -43,7 +43,7 @@ class InstanceCreationException extends KoinException {
   String exceptionMessage;
 
   InstanceCreationException(String msg, this.exceptionMessage)
-      : super('$msg : $exceptionMessage');
+    : super('$msg : $exceptionMessage');
 }
 
 class KoinAppAlreadyStartedException extends KoinException {

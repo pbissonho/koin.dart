@@ -26,7 +26,7 @@ import 'instance_factory.dart';
 ///
 class SingleInstanceFactory<T> extends InstanceFactory<T> {
   SingleInstanceFactory(Koin koin, ProviderDefinition<T> beanDefinition)
-      : super(koin: koin, beanDefinition: beanDefinition);
+    : super(koin: koin, beanDefinition: beanDefinition);
 
   T? _state;
 
@@ -51,7 +51,8 @@ class SingleInstanceFactory<T> extends InstanceFactory<T> {
     final created = super.createState(context);
     if (created == null) {
       throw IllegalStateException(
-          "Single instance created couldn't return value");
+        "Single instance created couldn't return value",
+      );
     }
     return created;
   }

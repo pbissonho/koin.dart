@@ -135,7 +135,8 @@ class KoinApplication {
 /// @author Arnaud Giuliani
 ///
 KoinApplication koinApplication(
-    void Function(KoinApplication app) appDeclaration) {
+  void Function(KoinApplication app) appDeclaration,
+) {
   var koinApplication = KoinApplication.init();
   appDeclaration(koinApplication);
   koinApplication.koin.createContextIfNeeded();

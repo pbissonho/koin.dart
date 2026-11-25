@@ -41,9 +41,10 @@ void main() {
   });
 
   test('module definitions options non inheritance', () {
-    var moduleX = module()
-      ..single((s) => ComponentA(), createdAtStart: true)
-      ..single((s) => ComponentB(s.get()), override: true);
+    var moduleX =
+        module()
+          ..single((s) => ComponentA(), createdAtStart: true)
+          ..single((s) => ComponentB(s.get()), override: true);
 
     var app = koinApplication((app) {
       app.module(moduleX);

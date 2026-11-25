@@ -34,11 +34,11 @@ void main() {
 
     app.getBeanDefinition(ComponentA);
 
-    final factoryInstance = app.koin.scopeRegistry.rootScope
-            .getAllInstanceFactory()
-            .first(
-                (factory) => factory.beanDefinition.primaryType == ComponentA)
-        as SingleInstanceFactory;
+    final factoryInstance =
+        app.koin.scopeRegistry.rootScope.getAllInstanceFactory().first(
+              (factory) => factory.beanDefinition.primaryType == ComponentA,
+            )
+            as SingleInstanceFactory;
 
     expect(factoryInstance.created, true);
   });
@@ -60,19 +60,22 @@ void main() {
   });
 
   test('stopping koin releases resources', () {
-    var module = Module()
-      ..single<ComponentA>((s) => ComponentA())
-      ..scope<Simple>((dsl) {
-        dsl.scoped((s) => ComponentB(s.get()));
-      });
+    var module =
+        Module()
+          ..single<ComponentA>((s) => ComponentA())
+          ..scope<Simple>((dsl) {
+            dsl.scoped((s) => ComponentB(s.get()));
+          });
 
     startKoin((app) {
       app.module(module);
     });
 
     var a1 = KoinContextHandler.get().get<ComponentA>();
-    var scope1 = KoinContextHandler.get()
-        .createScopeWithQualifier('simple', named<Simple>());
+    var scope1 = KoinContextHandler.get().createScopeWithQualifier(
+      'simple',
+      named<Simple>(),
+    );
     var b1 = scope1.get<ComponentB>();
 
     stopKoin();
@@ -82,8 +85,10 @@ void main() {
     });
 
     var a2 = KoinContextHandler.get().get<ComponentA>();
-    var scope2 = KoinContextHandler.get()
-        .createScopeWithQualifier('simple', named<Simple>());
+    var scope2 = KoinContextHandler.get().createScopeWithQualifier(
+      'simple',
+      named<Simple>(),
+    );
     var b2 = scope2.get<ComponentB>();
 
     expect(a1, isNot(a2));
@@ -96,14 +101,12 @@ void main() {
     var koinA = koinApplication((app) {
       app.modules([
         Module()..single((s) => ModelA()),
-        Module()..single((s) => ModelB(s.get()))
+        Module()..single((s) => ModelB(s.get())),
       ]);
     });
 
     var koinB = koinApplication((app) {
-      app.modules([
-        Module()..single((s) => ModelC()),
-      ]);
+      app.modules([Module()..single((s) => ModelC())]);
     });
 
     koinA.koin.get<ModelA>();
@@ -111,12 +114,18 @@ void main() {
     koinB.koin.get<ModelC>();
 
     // Each application must only resolve its own definitions.
-    expect(() => koinB.koin.get<ModelA>(),
-        throwsA(isA<NoBeanDefFoundException>()));
-    expect(() => koinB.koin.get<ModelB>(),
-        throwsA(isA<NoBeanDefFoundException>()));
-    expect(() => koinA.koin.get<ModelC>(),
-        throwsA(isA<NoBeanDefFoundException>()));
+    expect(
+      () => koinB.koin.get<ModelA>(),
+      throwsA(isA<NoBeanDefFoundException>()),
+    );
+    expect(
+      () => koinB.koin.get<ModelB>(),
+      throwsA(isA<NoBeanDefFoundException>()),
+    );
+    expect(
+      () => koinA.koin.get<ModelC>(),
+      throwsA(isA<NoBeanDefFoundException>()),
+    );
   });
 }
 

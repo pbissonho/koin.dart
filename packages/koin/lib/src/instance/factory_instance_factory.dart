@@ -25,7 +25,7 @@ import 'instance_factory.dart';
 ///
 class FactoryInstanceFactory<T> extends InstanceFactory<T> {
   FactoryInstanceFactory(Koin koin, ProviderDefinition<T> beanDefinition)
-      : super(koin: koin, beanDefinition: beanDefinition);
+    : super(koin: koin, beanDefinition: beanDefinition);
   @override
   void dispose() {
     beanDefinition.onDispose.runCallbackUninitializedValue();

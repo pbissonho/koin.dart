@@ -91,7 +91,8 @@ class ScopeRegistry {
 
     if (existing == null) {
       throw IllegalStateException(
-          "Scope definition '$definition' not found in $scopeDefinitions");
+        "Scope definition '$definition' not found in $scopeDefinitions",
+      );
     }
 
     definition.definitions.forEach(existing.save);
@@ -105,7 +106,10 @@ class ScopeRegistry {
 
   void createRootScope() {
     _rootScope ??= createScope(
-        ScopeDefinition.rootScopeId, ScopeDefinition.rootScopeQualifier, null);
+      ScopeDefinition.rootScopeId,
+      ScopeDefinition.rootScopeQualifier,
+      null,
+    );
   }
 
   Scope? getScopeOrNull(String scopeId) {
@@ -115,30 +119,39 @@ class ScopeRegistry {
   Scope createScope(String scopeId, Qualifier qualifier, dynamic source) {
     if (_scopes.containsKey(scopeId)) {
       throw ScopeAlreadyCreatedException(
-          "Scope with id '$scopeId' is already created");
+        "Scope with id '$scopeId' is already created",
+      );
     }
 
     final scopeDefinition = scopeDefinitions[qualifier.value];
 
     if (scopeDefinition != null) {
-      final createdScope =
-          createScopeWithDefinition(scopeId, scopeDefinition, source);
+      final createdScope = createScopeWithDefinition(
+        scopeId,
+        scopeDefinition,
+        source,
+      );
       _scopes[scopeId] = createdScope;
 
       return createdScope;
     } else {
       throw NoScopeDefFoundException(
-          "No Scope Definition found for qualifer '${qualifier.value}'");
+        "No Scope Definition found for qualifer '${qualifier.value}'",
+      );
     }
   }
 
   Scope createScopeWithDefinition(
-      String scopeId, ScopeDefinition scopeDefinition, dynamic source) {
+    String scopeId,
+    ScopeDefinition scopeDefinition,
+    dynamic source,
+  ) {
     final scope = Scope(
-        id: scopeId,
-        scopeDefinition: scopeDefinition,
-        koin: koin,
-        source: source);
+      id: scopeId,
+      scopeDefinition: scopeDefinition,
+      koin: koin,
+      source: source,
+    );
 
     KtList<Scope> links;
     if (_rootScope == null) {
@@ -193,7 +206,7 @@ class ScopeRegistry {
     _scopes.values
         .filter((it) => it.scopeDefinition == scopeDefinition)
         .forEach((it) {
-      it.disposeInstances(scopeDefinition);
-    });
+          it.disposeInstances(scopeDefinition);
+        });
   }
 }

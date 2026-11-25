@@ -77,7 +77,8 @@ class GlobalContext implements KoinContext {
   void setup(KoinApplication koinApplication) {
     if (_koin != null) {
       throw KoinAppAlreadyStartedException(
-          'A Koin Application has already been started');
+        'A Koin Application has already been started',
+      );
     }
     _koin = koinApplication.koin;
   }

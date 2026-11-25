@@ -6,8 +6,8 @@ import '../components.dart';
 
 void main() {
   test('can resolve a single', () {
-    var moduleX = module()
-      ..singleWithParam<MySingle, int>((s, id) => MySingle(id));
+    var moduleX =
+        module()..singleWithParam<MySingle, int>((s, id) => MySingle(id));
 
     startKoin((app) {
       app.module(moduleX);

@@ -45,17 +45,19 @@ class Scope with ScopedComponentMixin {
   bool get closed => _closed;
   List<ScopeCallback> callbacks = <ScopeCallback>[];
 
-  Scope(
-      {required this.id,
-      required this.koin,
-      required this.scopeDefinition,
-      this.source}) {
+  Scope({
+    required this.id,
+    required this.koin,
+    required this.scopeDefinition,
+    this.source,
+  }) {
     _instanceRegistry = InstanceRegistry(koin, this);
   }
 
   void create(KtList<Scope> links) {
-    _instanceRegistry
-        .create(KtHashSet.from(scopeDefinition.definitions.asSet()));
+    _instanceRegistry.create(
+      KtHashSet.from(scopeDefinition.definitions.asSet()),
+    );
     _linkedScope.addAll(links);
   }
 
@@ -64,7 +66,8 @@ class Scope with ScopedComponentMixin {
       return source as T;
     } else {
       throw IllegalStateException(
-          "Can't use Scope source for $T - source is:$source");
+        "Can't use Scope source for $T - source is:$source",
+      );
     }
   }
 
@@ -133,7 +136,10 @@ class Scope with ScopedComponentMixin {
   /// @return instance of type T or null
   ///
   T? getWithTypeOrNull<T>(
-      Type type, Qualifier? qualifier, Parameter? parameter) {
+    Type type,
+    Qualifier? qualifier,
+    Parameter? parameter,
+  ) {
     try {
       return getWithType(type, qualifier, parameter);
     } catch (e) {
@@ -155,8 +161,10 @@ class Scope with ScopedComponentMixin {
       final result = Measure.measureDuration(() {
         return resolveInstance<T>(type, qualifier, parameter);
       });
-      koin.loggerObserver
-          .onResolve(type.toString(), result.duration.toString());
+      koin.loggerObserver.onResolve(
+        type.toString(),
+        result.duration.toString(),
+      );
       return result.result;
     } else {
       return resolveInstance<T>(type, qualifier, parameter);
@@ -170,8 +178,10 @@ class Scope with ScopedComponentMixin {
 
     final indexKeyCurrent = indexKey(type, qualifier);
 
-    final instance =
-        _instanceRegistry.resolveInstance<T>(indexKeyCurrent, parameter);
+    final instance = _instanceRegistry.resolveInstance<T>(
+      indexKeyCurrent,
+      parameter,
+    );
 
     if (instance != null) return instance;
     final inOtherScope = findInOtherScope<T>(type, qualifier, parameter);
@@ -182,8 +192,10 @@ class Scope with ScopedComponentMixin {
     if (fromSource == null) {
       final qualifierString =
           qualifier != null ? " & qualifier:'$qualifier'" : '';
-      throw NoBeanDefFoundException("""
-No definition found for class:'$type'$qualifierString. Check your definitions!""");
+      throw NoBeanDefFoundException(
+        """
+No definition found for class:'$type'$qualifierString. Check your definitions!""",
+      );
     }
     return fromSource;
   }
@@ -197,9 +209,13 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   }
 
   T? findInOtherScope<T>(
-      Type type, Qualifier? qualifier, Parameter? parameter) {
-    final scope = _linkedScope.firstOrNull((scope) =>
-        scope.getWithTypeOrNull<T>(type, qualifier, parameter) != null);
+    Type type,
+    Qualifier? qualifier,
+    Parameter? parameter,
+  ) {
+    final scope = _linkedScope.firstOrNull(
+      (scope) => scope.getWithTypeOrNull<T>(type, qualifier, parameter) != null,
+    );
 
     return scope?.getWithType(type, qualifier, parameter);
   }
@@ -220,13 +236,18 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   /// [override] Allows to override a previous declaration of the same type
   /// (default to false).
   ///
-  void declare<T>(T instance,
-      {Qualifier? qualifier,
-      required List<Type> secondaryTypes,
-      bool override = false}) {
+  void declare<T>(
+    T instance, {
+    Qualifier? qualifier,
+    required List<Type> secondaryTypes,
+    bool override = false,
+  }) {
     var definition = scopeDefinition.saveNewDefinition(
-        instance, qualifier, secondaryTypes,
-        override: override);
+      instance,
+      qualifier,
+      secondaryTypes,
+      override: override,
+    );
     _instanceRegistry.saveDefinition(definition, override: true);
   }
 
@@ -286,9 +307,15 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   /// @return instance of type S
   ///
   S bindWithType<S>(
-      Type primaryType, Type secondaryType, Parameter? parameter) {
-    var definition =
-        _instanceRegistry.bind(primaryType, secondaryType, parameter);
+    Type primaryType,
+    Type secondaryType,
+    Parameter? parameter,
+  ) {
+    var definition = _instanceRegistry.bind(
+      primaryType,
+      secondaryType,
+      parameter,
+    );
 
     if (definition == null) {
       throw NoBeanDefFoundException("""

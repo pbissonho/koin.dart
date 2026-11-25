@@ -34,12 +34,16 @@ class ScopeDefinition {
   int size() => definitions.size;
 
   ProviderDefinition<T> saveNewDefinition<T>(
-      T instance, Qualifier? qualifier, List<Type> secondaryTypes,
-      {bool override = false}) {
+    T instance,
+    Qualifier? qualifier,
+    List<Type> secondaryTypes, {
+    bool override = false,
+  }) {
     final type = T;
 
-    final found =
-        definitions.firstOrNull((def) => def.isIt(type, qualifier, this));
+    final found = definitions.firstOrNull(
+      (def) => def.isIt(type, qualifier, this),
+    );
 
     if (found != null) {
       if (override) {
@@ -53,11 +57,12 @@ with new definition typed '$type'""");
 
     //TODO
     final beanDefinition = Definitions.createSingle<T>(
-        qualifier: qualifier,
-        providerCreate: ProviderCreateDefinition((s) => instance),
-        scopeDefinition: this,
-        options: Options(isCreatedAtStart: false, override: override),
-        secondaryTypes: secondaryTypes);
+      qualifier: qualifier,
+      providerCreate: ProviderCreateDefinition((s) => instance),
+      scopeDefinition: this,
+      options: Options(isCreatedAtStart: false, override: override),
+      secondaryTypes: secondaryTypes,
+    );
 
     save(beanDefinition, forceOverride: override);
     return beanDefinition;

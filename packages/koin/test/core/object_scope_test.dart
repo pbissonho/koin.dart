@@ -5,18 +5,22 @@ import 'package:test/test.dart';
 import '../components.dart';
 import 'setter_inject_test.dart';
 import 'package:koin/scope_instance.dart';
+
 void main() {
   tearDown(stopKoin);
 
   test('typed scope', () {
-    var koin = koinApplication((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-          s.scoped((s) => C());
-        }));
-    }).koin;
+    var koin =
+        koinApplication((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+                s.scoped((s) => C());
+              }),
+          );
+        }).koin;
 
     expect(koin.get<A>(), isNotNull);
     expect(koin.getOrNull<B>(), isNull);
@@ -24,16 +28,19 @@ void main() {
   });
 
   test('typed scope & source', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => BofA(s.getSource()));
-        })
-        ..scope<BofA>((s) {
-          s.scoped((s) => CofB(s.getSource()));
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => BofA(s.getSource()));
+              })
+              ..scope<BofA>((s) {
+                s.scoped((s) => CofB(s.getSource()));
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
     var b = a.scope.get<BofA>();
@@ -45,16 +52,19 @@ void main() {
   });
 
   test('shoud get from source', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => BofA(s.getSource()));
-        })
-        ..scope<BofA>((s) {
-          s.scoped((s) => CofB(s.getSource()));
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => BofA(s.getSource()));
+              })
+              ..scope<BofA>((s) {
+                s.scoped((s) => CofB(s.getSource()));
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
     var a2 = a.scope.getFromSource<A>(A);
@@ -63,13 +73,16 @@ void main() {
   });
 
   test('shoud trow a exception when getSource with a diferent type', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => CofW(s.getSource()));
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => CofW(s.getSource()));
+              }),
+          );
+        }).koin;
 
     expect(() {
       var a = koin.get<A>();
@@ -78,16 +91,19 @@ void main() {
   });
 
   test('typed scope & source with get', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => BofA(s.get()));
-        })
-        ..scope<BofA>((s) {
-          s.scoped((s) => CofB(s.get()));
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => BofA(s.get()));
+              })
+              ..scope<BofA>((s) {
+                s.scoped((s) => CofB(s.get()));
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
     var b = a.scope.get<BofA>();
@@ -99,14 +115,17 @@ void main() {
   }, skip: true);
 
   test('scope from instance object', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-          s.scoped((s) => C());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+                s.scoped((s) => C());
+              }),
+          );
+        }).koin;
 
     koin.get<A>();
     var scopeForA = koin.createScopeT2<A>();
@@ -129,14 +148,17 @@ void main() {
   });
 
   test('scope property', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-          s.scoped((s) => C());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+                s.scoped((s) => C());
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
 
@@ -153,13 +175,16 @@ void main() {
   });
 
   test('scope property 2', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
 
@@ -173,13 +198,16 @@ void main() {
   });
 
   test('scope property - koin isolation', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
 
@@ -196,16 +224,19 @@ void main() {
   });
 
   test('cascade scope', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-        })
-        ..scope<B>((s) {
-          s.scoped((s) => C());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+              })
+              ..scope<B>((s) {
+                s.scoped((s) => C());
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
     var b1 = a.scope.get<B>();
@@ -222,16 +253,19 @@ void main() {
   });
 
   test('cascade linked scope', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-        })
-        ..scope<B>((s) {
-          s.scoped((s) => C());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+              })
+              ..scope<B>((s) {
+                s.scoped((s) => C());
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
     var b = a.scope.get<B>();
@@ -240,16 +274,19 @@ void main() {
   });
 
   test('cascade unlink scope', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-        })
-        ..scope<B>((s) {
-          s.scoped((s) => C());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+              })
+              ..scope<B>((s) {
+                s.scoped((s) => C());
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
     var b1 = a.scope.get<B>();
@@ -262,18 +299,21 @@ void main() {
   });
 
   test('shared linked scope', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..scope<A>((s) {
-          s.scoped((s) => ComponentB(s.get()));
-        })
-        ..scope<B>((s) {
-          s.scoped((s) => ComponentB(s.get()));
-        })
-        ..scope<C>((s) {
-          s.scoped<ComponentA>((s) => ComponentA());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..scope<A>((s) {
+                s.scoped((s) => ComponentB(s.get()));
+              })
+              ..scope<B>((s) {
+                s.scoped((s) => ComponentB(s.get()));
+              })
+              ..scope<C>((s) {
+                s.scoped<ComponentA>((s) => ComponentA());
+              }),
+          );
+        }).koin;
 
     var scopeA = koin.createScopeT2<A>();
     var scopeB = koin.createScopeT2<B>();
@@ -290,32 +330,42 @@ void main() {
   });
 
   test('error for root linked scope', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
 
-    expect(() => koin.scopeRegistry.rootScope.linkTo([a.scope]),
-        throwsA(isA<IllegalStateException>()));
+    expect(
+      () => koin.scopeRegistry.rootScope.linkTo([a.scope]),
+      throwsA(isA<IllegalStateException>()),
+    );
   });
 
   test('error for root unlink scope', () {
-    var koin = startKoin((app) {
-      app.module(Module()
-        ..single((s) => A())
-        ..scope<A>((s) {
-          s.scoped((s) => B());
-        }));
-    }).koin;
+    var koin =
+        startKoin((app) {
+          app.module(
+            Module()
+              ..single((s) => A())
+              ..scope<A>((s) {
+                s.scoped((s) => B());
+              }),
+          );
+        }).koin;
 
     var a = koin.get<A>();
 
-    expect(() => koin.scopeRegistry.rootScope.unlink([a.scope]),
-        throwsA(isA<IllegalStateException>()));
+    expect(
+      () => koin.scopeRegistry.rootScope.unlink([a.scope]),
+      throwsA(isA<IllegalStateException>()),
+    );
   });
 }

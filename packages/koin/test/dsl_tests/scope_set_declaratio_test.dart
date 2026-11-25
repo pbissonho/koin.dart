@@ -7,15 +7,18 @@ void main() {
   var scopeKey = named('KEY');
 
   test('can declare a scoped definition', () {
-    var koin = koinApplication((app) {
-      app.module(module()
-        ..scopeWithType(scopeKey, (s) {
-          s.scoped((s) => ComponentA());
-        }));
-    }).koin;
+    var koin =
+        koinApplication((app) {
+          app.module(
+            module()..scopeWithType(scopeKey, (s) {
+              s.scoped((s) => ComponentA());
+            }),
+          );
+        }).koin;
 
-    var def = koin.scopeRegistry.scopeDefinitions.values
-        .first((def) => def.qualifier == scopeKey);
+    var def = koin.scopeRegistry.scopeDefinitions.values.first(
+      (def) => def.qualifier == scopeKey,
+    );
     expect(def.qualifier, scopeKey);
 
     var scope = koin.createScopeWithQualifier('id', scopeKey);
@@ -23,22 +26,27 @@ void main() {
   });
 
   test('can declare 2 scoped definitions from same type without naming', () {
-    var koin = koinApplication((app) {
-      app.module(module()
-        ..scopeWithType(named('A'), (s) {
-          s.scoped((s) => ComponentA());
-        })
-        ..scopeWithType(named('B'), (s) {
-          s.scoped((s) => ComponentA());
-        }));
-    }).koin;
+    var koin =
+        koinApplication((app) {
+          app.module(
+            module()
+              ..scopeWithType(named('A'), (s) {
+                s.scoped((s) => ComponentA());
+              })
+              ..scopeWithType(named('B'), (s) {
+                s.scoped((s) => ComponentA());
+              }),
+          );
+        }).koin;
 
-    var defA = koin.scopeRegistry.scopeDefinitions.values
-        .first((def) => def.qualifier == named('A'));
+    var defA = koin.scopeRegistry.scopeDefinitions.values.first(
+      (def) => def.qualifier == named('A'),
+    );
     expect(defA.qualifier, StringQualifier('A'));
 
-    var defB = koin.scopeRegistry.scopeDefinitions.values
-        .first((def) => def.qualifier == named('B'));
+    var defB = koin.scopeRegistry.scopeDefinitions.values.first(
+      (def) => def.qualifier == named('B'),
+    );
     expect(defB.qualifier, StringQualifier('B'));
 
     var scopeA =

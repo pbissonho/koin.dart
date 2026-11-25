@@ -25,28 +25,28 @@ void main() {
 
   test('equals definitions', () {
     var def1 = Definitions.createSingle(
-        providerCreate:
-            ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
-        scopeDefinition: rootScope.scopeDefinition,
-        options: Options(),
-        secondaryTypes: []);
+      providerCreate: ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
+      scopeDefinition: rootScope.scopeDefinition,
+      options: Options(),
+      secondaryTypes: [],
+    );
     var def2 = Definitions.createSingle(
-        providerCreate:
-            ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
-        scopeDefinition: rootScope.scopeDefinition,
-        options: Options(),
-        secondaryTypes: []);
+      providerCreate: ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
+      scopeDefinition: rootScope.scopeDefinition,
+      options: Options(),
+      secondaryTypes: [],
+    );
 
     expect(def1, def2);
   });
 
   test('scope definition', () {
     var def1 = Definitions.createSingle(
-        providerCreate:
-            ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
-        scopeDefinition: rootScope.scopeDefinition,
-        options: Options(),
-        secondaryTypes: []);
+      providerCreate: ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
+      scopeDefinition: rootScope.scopeDefinition,
+      options: Options(),
+      secondaryTypes: [],
+    );
 
     expect(def1.scopeDefinition, rootScope.scopeDefinition);
     expect(def1.kind, Kind.single);
@@ -54,26 +54,28 @@ void main() {
 
   test('equals definitions - but diif kind', () {
     var def1 = Definitions.createSingle(
-        providerCreate:
-            ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
-        scopeDefinition: rootScope.scopeDefinition,
-        options: Options(),
-        secondaryTypes: []);
+      providerCreate: ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
+      scopeDefinition: rootScope.scopeDefinition,
+      options: Options(),
+      secondaryTypes: [],
+    );
     var def2 = Definitions.createSingle(
-        providerCreate:
-            ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
-        scopeDefinition: rootScope.scopeDefinition,
-        options: Options(),
-        secondaryTypes: []);
+      providerCreate: ProviderCreateDefinition<ComponentA>((s) => ComponentA()),
+      scopeDefinition: rootScope.scopeDefinition,
+      options: Options(),
+      secondaryTypes: [],
+    );
 
     expect(def1, def2);
   });
 
   test('definition kind', () {
     var app = koinApplication((app) {
-      app.module(module()
-        ..single<ComponentA>((s) => ComponentA())
-        ..factory<ComponentB>((s) => ComponentB(s.get<ComponentA>())));
+      app.module(
+        module()
+          ..single<ComponentA>((s) => ComponentA())
+          ..factory<ComponentB>((s) => ComponentB(s.get<ComponentA>())),
+      );
     });
 
     var defA = app.getBeanDefinition(ComponentA);
@@ -87,9 +89,11 @@ void main() {
     var name = named('A');
 
     var app = koinApplication((app) {
-      app.module(module()
-        ..single<ComponentA>((s) => ComponentA(), qualifier: name)
-        ..factory<ComponentB>((s) => ComponentB(s.get<ComponentA>())));
+      app.module(
+        module()
+          ..single<ComponentA>((s) => ComponentA(), qualifier: name)
+          ..factory<ComponentB>((s) => ComponentB(s.get<ComponentA>())),
+      );
     });
 
     var defA = app.getBeanDefinition(ComponentA);
@@ -105,8 +109,15 @@ void main() {
     });
 
     app.getBeanDefinition(ComponentA);
-    var instance = app.getInstanceFactory(ComponentA)?.get(InstanceContext(
-        koin: app.koin, scope: rootScope, parameter: emptyParameter()));
+    var instance = app
+        .getInstanceFactory(ComponentA)
+        ?.get(
+          InstanceContext(
+            koin: app.koin,
+            scope: rootScope,
+            parameter: emptyParameter(),
+          ),
+        );
 
     expect(instance, app.koin.get<ComponentA>());
   });

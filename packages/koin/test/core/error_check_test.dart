@@ -9,8 +9,10 @@ void main() {
   test('description', () {
     var app = koinApplication((app) {});
 
-    expect(() => app.koin.get<ComponentA>(),
-        throwsA((value) => value is NoBeanDefFoundException));
+    expect(
+      () => app.koin.get<ComponentA>(),
+      throwsA((value) => value is NoBeanDefFoundException),
+    );
   });
 
   test('unknown linked dependency', () {
@@ -18,8 +20,10 @@ void main() {
       app.module(module()..single((s) => ComponentB(s.get())));
     });
 
-    expect(() => app.koin.get<ComponentB>(),
-        throwsA((value) => value is InstanceCreationException));
+    expect(
+      () => app.koin.get<ComponentB>(),
+      throwsA((value) => value is InstanceCreationException),
+    );
   });
 
   test('unknown linked dependency', () {
@@ -27,8 +31,10 @@ void main() {
       app.module(module()..single((s) => ComponentB(s.get())));
     });
 
-    expect(() => app.koin.get<ComponentB>(),
-        throwsA((value) => value is InstanceCreationException));
+    expect(
+      () => app.koin.get<ComponentB>(),
+      throwsA((value) => value is InstanceCreationException),
+    );
   });
 
   test('error while creating instance', () {
@@ -36,8 +42,10 @@ void main() {
       app.module(module()..single((s) => Boom()));
     });
 
-    expect(() => app.koin.get<Boom>(),
-        throwsA((value) => value is InstanceCreationException));
+    expect(
+      () => app.koin.get<Boom>(),
+      throwsA((value) => value is InstanceCreationException),
+    );
   });
 
   // TODO

@@ -48,10 +48,14 @@ abstract class InstanceFactory<T> {
       koin.loggerObserver.onCreate(this);
       return beanDefinition.definition.create(parameter, context.scope);
     } catch (erro) {
-      koin.logger.error('''
-Instance creation error : could not create instance for $beanDefinition: ${erro.toString()}''');
+      koin.logger.error(
+        '''
+Instance creation error : could not create instance for $beanDefinition: ${erro.toString()}''',
+      );
       throw InstanceCreationException(
-          'Could not create instance for $beanDefinition', erro.toString());
+        'Could not create instance for $beanDefinition',
+        erro.toString(),
+      );
     }
   }
 

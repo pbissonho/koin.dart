@@ -56,10 +56,7 @@ class Koin with ScopedComponentMixin {
   /// Get a Koin instance if available with return instance of type T or null.
   ///
   T? getOrNull<T>([Qualifier? qualifier, Parameter? parameter]) {
-    return _scopeRegistry.rootScope.getOrNull<T>(
-      qualifier,
-      parameter,
-    );
+    return _scopeRegistry.rootScope.getOrNull<T>(qualifier, parameter);
   }
 
   ///
@@ -69,16 +66,24 @@ class Koin with ScopedComponentMixin {
   ///
   /// @return instance of type [S]
   ///
-  S bindWithType<S>(Type secondaryType, Type primaryType,
-      [Parameter? parameter]) {
-    return _scopeRegistry.rootScope
-        .bindWithType(primaryType, secondaryType, parameter);
+  S bindWithType<S>(
+    Type secondaryType,
+    Type primaryType, [
+    Parameter? parameter,
+  ]) {
+    return _scopeRegistry.rootScope.bindWithType(
+      primaryType,
+      secondaryType,
+      parameter,
+    );
   }
 
   @override
   S bindWithParam<S, K, P>(P param, {Qualifier? qualifier}) {
-    return _scopeRegistry.rootScope
-        .bindWithParam<S, K, P>(param, qualifier: qualifier);
+    return _scopeRegistry.rootScope.bindWithParam<S, K, P>(
+      param,
+      qualifier: qualifier,
+    );
   }
 
   ///
@@ -86,18 +91,22 @@ class Koin with ScopedComponentMixin {
   /// This result of declaring a single definition of type T, returning
   /// the given instance
   ///
-  void declare<T>(T instance,
-      {Qualifier? qualifier,
-      List<Type> secondaryTypes = const <Type>[],
-      bool override = false}) {
+  void declare<T>(
+    T instance, {
+    Qualifier? qualifier,
+    List<Type> secondaryTypes = const <Type>[],
+    bool override = false,
+  }) {
     var firstType = T;
     var types = List.of([firstType]);
     types.addAll(secondaryTypes);
 
-    _scopeRegistry.rootScope.declare(instance,
-        qualifier: qualifier,
-        secondaryTypes: secondaryTypes,
-        override: override);
+    _scopeRegistry.rootScope.declare(
+      instance,
+      qualifier: qualifier,
+      secondaryTypes: secondaryTypes,
+      override: override,
+    );
   }
 
   ///
@@ -126,8 +135,11 @@ class Koin with ScopedComponentMixin {
   }
 
   // Returns whether or not there is a definition for [qualifier].
-  Scope createScopeWithQualifier(String scopeId, Qualifier qualifier,
-      [dynamic source]) {
+  Scope createScopeWithQualifier(
+    String scopeId,
+    Qualifier qualifier, [
+    dynamic source,
+  ]) {
     return _createScope(scopeId, qualifier, source);
   }
 

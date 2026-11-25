@@ -36,16 +36,23 @@ class InstanceRegistry {
     var defOverride = definition.options.override || override;
     var instanceFactory = createInstanceFactory(koin, definition);
     saveInstance(
-        indexKey(definition.primaryType, definition.qualifier), instanceFactory,
-        override: defOverride);
+      indexKey(definition.primaryType, definition.qualifier),
+      instanceFactory,
+      override: defOverride,
+    );
 
     for (var secondary in definition.secondaryTypes) {
       if (defOverride) {
-        saveInstance(indexKey(secondary, definition.qualifier), instanceFactory,
-            override: defOverride);
+        saveInstance(
+          indexKey(secondary, definition.qualifier),
+          instanceFactory,
+          override: defOverride,
+        );
       } else {
         saveInstanceIfPossible(
-            indexKey(secondary, definition.qualifier), instanceFactory);
+          indexKey(secondary, definition.qualifier),
+          instanceFactory,
+        );
       }
     }
   }
@@ -68,11 +75,15 @@ class InstanceRegistry {
     return instance;
   }
 
-  void saveInstance(String key, InstanceFactory factory,
-      {bool override = false}) {
+  void saveInstance(
+    String key,
+    InstanceFactory factory, {
+    bool override = false,
+  }) {
     if (_instances.containsKey(key) && !override) {
       throw IllegalStateException(
-          "InstanceRegistry already contains index '$key'");
+        "InstanceRegistry already contains index '$key'",
+      );
     } else {
       _instances[key] = factory;
     }
@@ -104,15 +115,18 @@ class InstanceRegistry {
     _instances.values
         .filterIsInstance<SingleInstanceFactory>()
         .filter((instance) => instance.beanDefinition.options.isCreatedAtStart)
-        .forEach((instance) =>
-            instance.get(InstanceContext(koin: koin, scope: _scope)));
+        .forEach(
+          (instance) =>
+              instance.get(InstanceContext(koin: koin, scope: _scope)),
+        );
   }
 
   List<T> getAllByType<T>(Type type) {
     var instancesSet = _instances.values.toSet();
 
-    var potencialKeys = instancesSet
-        .filter((instance) => instance.beanDefinition.hasType(type));
+    var potencialKeys = instancesSet.filter(
+      (instance) => instance.beanDefinition.hasType(type),
+    );
 
     return potencialKeys
         .map((instance) => instance.get(defaultInstanceContext(null)) as T)
@@ -123,8 +137,10 @@ class InstanceRegistry {
 
   S bind<S>(Type primaryType, Type secondaryType, Parameter? parameter) {
     var instance = _instances.values.firstOrNull((instance) {
-      final canBind =
-          instance.beanDefinition.canBind(primaryType, secondaryType);
+      final canBind = instance.beanDefinition.canBind(
+        primaryType,
+        secondaryType,
+      );
       return canBind;
     });
 

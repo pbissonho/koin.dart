@@ -10,25 +10,28 @@ extension KoinApplicationEx<T> on KoinApplication {
   }
 
   ProviderDefinition? getBeanDefinition(Type type) {
-    return koin.scopeRegistry.rootScope.scopeDefinition.definitions
-        .firstOrNull((it) => it.primaryType == type);
+    return koin.scopeRegistry.rootScope.scopeDefinition.definitions.firstOrNull(
+      (it) => it.primaryType == type,
+    );
   }
 
   InstanceFactory? getInstanceFactory(Type type) {
-    return koin.scopeRegistry.rootScope
-        .getAllInstanceFactory()
-        .firstOrNull((it) => it.beanDefinition.primaryType == type);
+    return koin.scopeRegistry.rootScope.getAllInstanceFactory().firstOrNull(
+      (it) => it.beanDefinition.primaryType == type,
+    );
   }
 }
 
 extension ScopeEx<T> on Scope {
   ProviderDefinition? getBeanDefinition(Type type) {
-    return scopeDefinition.definitions
-        .firstOrNull((it) => it.primaryType == type);
+    return scopeDefinition.definitions.firstOrNull(
+      (it) => it.primaryType == type,
+    );
   }
 
   InstanceFactory? getInstanceFactory(Type type) {
-    return getAllInstanceFactory()
-        .firstOrNull((it) => it.beanDefinition.primaryType == type);
+    return getAllInstanceFactory().firstOrNull(
+      (it) => it.beanDefinition.primaryType == type,
+    );
   }
 }

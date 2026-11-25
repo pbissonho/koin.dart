@@ -32,10 +32,11 @@ class ScopeDSL {
     bool override = false,
   }) {
     return Definitions.saveSingle<T>(
-        qualifier,
-        ProviderCreateDefinition<T>(create),
-        scopeDefinition,
-        Options(isCreatedAtStart: false, override: override));
+      qualifier,
+      ProviderCreateDefinition<T>(create),
+      scopeDefinition,
+      Options(isCreatedAtStart: false, override: override),
+    );
   }
 
   ProviderDefinition<T> scopedWithParam<T, A>(
@@ -44,10 +45,11 @@ class ScopeDSL {
     bool override = false,
   }) {
     return Definitions.saveSingle<T>(
-        qualifier,
-        ProviderCreateParamDefinition<T, A>(create),
-        scopeDefinition,
-        Options(isCreatedAtStart: false, override: override));
+      qualifier,
+      ProviderCreateParamDefinition<T, A>(create),
+      scopeDefinition,
+      Options(isCreatedAtStart: false, override: override),
+    );
   }
 
   ProviderDefinition<T> factory<T>(
@@ -56,10 +58,11 @@ class ScopeDSL {
     bool override = false,
   }) {
     return Definitions.saveFactory<T>(
-        qualifier,
-        ProviderCreateDefinition<T>(create),
-        scopeDefinition,
-        Options(isCreatedAtStart: false, override: override));
+      qualifier,
+      ProviderCreateDefinition<T>(create),
+      scopeDefinition,
+      Options(isCreatedAtStart: false, override: override),
+    );
   }
 
   ProviderDefinition<T> factoryWithParam<T, A>(
@@ -68,9 +71,10 @@ class ScopeDSL {
     bool override = false,
   }) {
     return Definitions.saveFactory<T>(
-        qualifier,
-        ProviderCreateParamDefinition<T, A>(create),
-        scopeDefinition,
-        Options(isCreatedAtStart: false, override: override));
+      qualifier,
+      ProviderCreateParamDefinition<T, A>(create),
+      scopeDefinition,
+      Options(isCreatedAtStart: false, override: override),
+    );
   }
 }
