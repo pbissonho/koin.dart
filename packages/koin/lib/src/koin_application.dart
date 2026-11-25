@@ -92,7 +92,7 @@ class KoinApplication {
   /// Set Koin to use [PrintLogger], by default at [Level.INFO]
   ///
   KoinApplication printLogger({Level level = Level.info}) {
-    logger(Logger.empty(level));
+    logger(Logger.print(level));
     return this;
   }
 

@@ -11,6 +11,7 @@ import '../instance/instance_context.dart';
 import '../instance/single_instance_factory.dart';
 import '../instance/factory_instance_factory.dart';
 import '../logger.dart';
+import '../qualifier.dart';
 
 // Creates and manages instance factorys.
 class InstanceRegistry {
@@ -141,24 +142,37 @@ class InstanceRegistry {
   List<InstanceFactory<Object?>> getAllFactoryAsList() =>
       _instances.values.toList();
 
+  /// Whether a definition is registered under [indexKey].
+  bool contains(String indexKey) => _instances.containsKey(indexKey);
+
   S bind<S>(
     Type primaryType,
     Type secondaryType,
-    Parameter<Object?>? parameter,
-  ) {
+    Parameter<Object?>? parameter, {
+    Qualifier? qualifier,
+  }) {
     var instance = _instances.values.firstWhereOrNull((instance) {
-      final canBind = instance.beanDefinition.canBind(
-        primaryType,
-        secondaryType,
-      );
-      return canBind;
+      final definition = instance.beanDefinition;
+      return definition.canBind(primaryType, secondaryType) &&
+          (qualifier == null || definition.qualifier == qualifier);
     });
 
     return instance?.get(defaultInstanceContext(parameter)) as S;
   }
 
+  /// Removes the instance factories created for [definition] and disposes
+  /// them, which runs the definition's onClose callbacks.
   void disposeDefinition(ProviderDefinition<Object?> definition) {
-    _instances.removeWhere((_, it) => it.beanDefinition == definition);
+    // A factory is stored once per bound type; dispose it only once.
+    final removed = <InstanceFactory<Object?>>{};
+    _instances.removeWhere((_, factory) {
+      final matches = factory.beanDefinition == definition;
+      if (matches) removed.add(factory);
+      return matches;
+    });
+    for (final factory in removed) {
+      factory.dispose();
+    }
   }
 
   void createDefinition(ProviderDefinition<Object?> definition) {

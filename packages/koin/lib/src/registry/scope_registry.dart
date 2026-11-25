@@ -132,6 +132,9 @@ class ScopeRegistry {
         source,
       );
       _scopes[scopeId] = createdScope;
+      for (final observer in koin.scopeObservers) {
+        observer.onCreate(createdScope);
+      }
 
       return createdScope;
     } else {
@@ -164,7 +167,11 @@ class ScopeRegistry {
   }
 
   void deleteScope(Scope scope) {
-    _scopes.remove(scope.id);
+    if (_scopes.remove(scope.id) != null) {
+      for (final observer in koin.scopeObservers) {
+        observer.onClose(scope);
+      }
+    }
   }
 
   void close() {

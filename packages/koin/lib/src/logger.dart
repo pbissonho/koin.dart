@@ -16,7 +16,11 @@
 
 const koinTage = '[Koin]';
 
-enum Level { info, error, debug, none }
+/// Log levels, from the most verbose to the least.
+///
+/// A logger set to a level logs messages of that level and of every level
+/// after it: [info] logs info and error messages, [none] logs nothing.
+enum Level { debug, info, error, none }
 
 /// Koin has a simple logging API to log any Koin activity
 /// (allocation, lookup ...) Koin proposes some implementation of logging,
@@ -53,8 +57,9 @@ abstract class Logger {
   factory Logger.empty(Level level) => _EmptyLogger(level);
   factory Logger.print(Level level) => _PrintLogger(level);
 
+  /// Logs [msg] at [Level.debug] if this logger is at that level.
   void debug(String msg) {
-    log(Level.debug, msg);
+    if (isAt(Level.debug)) log(Level.debug, msg);
   }
 
   void isAtdebug(String msg, Level isAtLevel) {
@@ -65,15 +70,24 @@ abstract class Logger {
     isAtLog(Level.info, msg, isAtLevel);
   }
 
+  /// Logs [msg] at [Level.info] if this logger is at that level.
   void info(String msg) {
-    log(Level.info, msg);
+    if (isAt(Level.info)) log(Level.info, msg);
   }
 
+  /// Logs [msg] at [Level.error] if this logger is at that level.
   void error(String msg) {
-    log(Level.error, msg);
+    if (isAt(Level.error)) log(Level.error, msg);
   }
 
-  bool isAt(Level level) => this.level == level;
+  /// Whether messages of [level] are logged by this logger.
+  ///
+  /// True when [level] is this logger's level or a more severe one;
+  /// always false for [Level.none].
+  bool isAt(Level level) =>
+      level != Level.none &&
+      this.level != Level.none &&
+      level.index >= this.level.index;
 }
 
 class _EmptyLogger extends Logger {

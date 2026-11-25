@@ -108,7 +108,7 @@ class Scope with ScopedComponentMixin {
 
   @override
   S bindWithParam<S, K, P>(P param, {Qualifier? qualifier}) {
-    return bindWithType(K, S, Parameter<P>(param));
+    return bindWithType<S>(K, S, Parameter<P>(param), qualifier: qualifier);
   }
 
   ///
@@ -137,13 +137,18 @@ class Scope with ScopedComponentMixin {
     Qualifier? qualifier,
     Parameter<Object?>? parameter,
   ) {
-    try {
-      return getWithType(type, qualifier, parameter);
-    } catch (e) {
-      koin.logger.error("Can't get instance for $type");
-      return null;
-    }
+    // Only a missing definition yields null; errors thrown while creating the
+    // instance propagate to the caller.
+    if (!canResolve(type, qualifier)) return null;
+    return getWithType(type, qualifier, parameter);
   }
+
+  /// Whether this scope, one of its linked scopes or its source can provide
+  /// an instance of [type] with [qualifier], without creating it.
+  bool canResolve(Type type, Qualifier? qualifier) =>
+      _instanceRegistry.contains(indexKey(type, qualifier)) ||
+      _linkedScope.any((scope) => scope.canResolve(type, qualifier)) ||
+      (source != null && type == source.runtimeType);
 
   ///
   /// Get a Koin instance
@@ -218,11 +223,13 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
     Qualifier? qualifier,
     Parameter<Object?>? parameter,
   ) {
+    // Look the definition up first and create the instance once, in the
+    // scope that owns it.
     final scope = _linkedScope.firstWhereOrNull(
-      (scope) => scope.getWithTypeOrNull<T>(type, qualifier, parameter) != null,
+      (scope) => scope.canResolve(type, qualifier),
     );
 
-    return scope?.getWithType(type, qualifier, parameter);
+    return scope?.getWithType<T>(type, qualifier, parameter);
   }
 
   void createEagerInstances() {
@@ -302,7 +309,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   ///
   @override
   S bind<S, T>([Qualifier? qualifier]) {
-    return bindWithType<S>(T, S, emptyParameter());
+    return bindWithType<S>(T, S, emptyParameter(), qualifier: qualifier);
   }
 
   ///
@@ -311,15 +318,18 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   ///
   /// @return instance of type S
   ///
+  /// When [qualifier] is given, only a definition with that qualifier matches.
   S bindWithType<S>(
     Type primaryType,
     Type secondaryType,
-    Parameter<Object?>? parameter,
-  ) {
+    Parameter<Object?>? parameter, {
+    Qualifier? qualifier,
+  }) {
     final definition = _instanceRegistry.bind<S?>(
       primaryType,
       secondaryType,
       parameter,
+      qualifier: qualifier,
     );
 
     if (definition == null) {

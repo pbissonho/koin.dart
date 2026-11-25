@@ -162,9 +162,7 @@ class ProviderDefinition<T> {
   /// Definition Bindings
   ///
   ProviderDefinition<Object?> binds(List<Type> types) {
-    types.addAll(secondaryTypes);
-
-    final copyT = copy(secondaryTypes: types);
+    final copyT = copy(secondaryTypes: [...types, ...secondaryTypes]);
     scopeDefinition.remove(this);
     scopeDefinition.save(copyT);
     return copyT;

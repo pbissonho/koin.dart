@@ -146,6 +146,7 @@ class Module {
   ProviderDefinition<T> factory<T>(
     ProviderCreate<T> create, {
     Qualifier? qualifier,
+    @Deprecated('Has no effect: factories are never created at start.')
     bool createdAtStart = false,
     bool override = false,
   }) {
@@ -163,6 +164,7 @@ class Module {
   ProviderDefinition<T> factoryWithParam<T, A>(
     ProviderCreateParam<T, A> create, {
     Qualifier? qualifier,
+    @Deprecated('Has no effect: factories are never created at start.')
     bool createdAtStart = false,
     bool override = false,
   }) {

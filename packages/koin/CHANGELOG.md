@@ -8,6 +8,25 @@
   `Scope.create` takes a `List<Scope>`.
 - `Measure.measureDuration` is generic and returns `MeasureResult<T>`.
 - Moved off pre-release dependencies; lints now come from `package:lints`.
+- Exceptions (`NoBeanDefFoundException`, `InstanceCreationException`, ...)
+  are exported by `package:koin/koin.dart`.
+- `InstanceCreationException` exposes the original error as `cause` and is
+  rethrown with the original stack trace.
+- Fix: `printLogger()` installed a logger that printed nothing.
+- BREAKING: `Level` is now a threshold ordered `debug < info < error < none`;
+  `debug()`, `info()` and `error()` only log at or above the logger level.
+- Fix: the `qualifier` was ignored by `KoinComponent.getWithParam`,
+  `KoinComponent.bind`, `Scope.bind` and `Scope.bindWithParam`.
+- Fix: resolving through a linked scope created factory instances twice and
+  reported creation errors as a missing definition.
+- BREAKING: `getOrNull` returns `null` only when there is no definition;
+  errors thrown while creating the instance now propagate.
+- Fix: `unloadModule` now disposes the instances it removes (runs `onClose`).
+- Fix: `ScopeObserver`s registered with `withScopeObserver` are notified.
+- Fix: `ProviderDefinition.binds` no longer modifies (or fails on a const)
+  list passed to it.
+- `createdAtStart` on `factory` and `factoryWithParam` is deprecated: it never
+  had an effect.
 
 
 ## 0.15.0-nullsafety.0 

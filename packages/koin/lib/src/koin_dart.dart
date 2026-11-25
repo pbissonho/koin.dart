@@ -38,9 +38,14 @@ class Koin with ScopedComponentMixin {
   final Set<ScopeObserver> _scopeObserves = <ScopeObserver>{};
   final Set<Module> _modules = <Module>{};
 
+  /// Registers [scopeObserver] to be notified when scopes are created and
+  /// closed.
   void withScopeObserver(ScopeObserver scopeObserver) {
     _scopeObserves.add(scopeObserver);
   }
+
+  /// The observers registered with [withScopeObserver].
+  Iterable<ScopeObserver> get scopeObservers => _scopeObserves;
 
   ScopeRegistry get scopeRegistry => _scopeRegistry;
 
@@ -95,10 +100,6 @@ class Koin with ScopedComponentMixin {
     List<Type> secondaryTypes = const <Type>[],
     bool override = false,
   }) {
-    var firstType = T;
-    var types = List.of([firstType]);
-    types.addAll(secondaryTypes);
-
     _scopeRegistry.rootScope.declare(
       instance,
       qualifier: qualifier,
