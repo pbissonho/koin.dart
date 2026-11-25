@@ -1,15 +1,1 @@
-include: package:effective_dart/analysis_options.yaml
-
-# For lint rules and documentation, see http://dart-lang.github.io/linter/lints.
-# Uncomment to specify additional rules.
-linter:
-  rules:
-    public_member_api_docs: false
-    directives_ordering: false
-    avoid_catches_without_on_clauses: false
-    avoid_function_literals_in_foreach_calls: false
-    avoid_returning_this: false
-
-analyzer:
-#   exclude:
-#     - path/to/excluded/files/**
+include: package:lints/recommended.yaml
