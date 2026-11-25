@@ -16,9 +16,7 @@
 
 import 'package:koin/koin.dart';
 import 'check_module_dsl.dart';
-import 'package:koin/src/scope/scope_definition.dart';
 import 'package:koin/internals.dart';
-import 'package:kt_dart/collection.dart';
 
 extension KoinApplicationExt on KoinApplication {
   void checkModules(CheckParameters? checkParameters) {
@@ -26,8 +24,11 @@ extension KoinApplicationExt on KoinApplication {
   }
 }
 
-void checkModules(Level level, CheckParameters? checkParameters,
-    Function(KoinApplication app) appDeclaration) {
+void checkModules(
+  Level level,
+  CheckParameters? checkParameters,
+  void Function(KoinApplication app) appDeclaration,
+) {
   koinApplication(appDeclaration)
     ..logger(Logger.print(level))
     ..checkModules(checkParameters);
@@ -48,8 +49,9 @@ extension KoinExt on Koin {
     logger.info('[Check] modules checked');
   }
 
-  Map<CheckedComponent, Parameter> makeParameters(
-      CheckParameters? checkParameters) {
+  Map<CheckedComponent, Parameter<Object?>> makeParameters(
+    CheckParameters? checkParameters,
+  ) {
     final bindings = CheckParameters();
     //bindings.koin = this;
 
@@ -59,28 +61,40 @@ extension KoinExt on Koin {
     return bindings.creators;
   }
 
-  void checkScopedDefinitions(Map<CheckedComponent, Parameter> allParameters) {
-    scopeRegistry.scopeDefinitions.values.forEach((scopeDefinition) {
+  void checkScopedDefinitions(
+    Map<CheckedComponent, Parameter<Object?>> allParameters,
+  ) {
+    // koin_test is part of the koin project and needs the registry's scope
+    // definitions to check them.
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    for (var scopeDefinition in scopeRegistry.scopeDefinitions.values) {
       runScope(scopeDefinition, allParameters);
-    });
+    }
   }
 
-  void runScope(ScopeDefinition scopeDefinition,
-      Map<CheckedComponent, Parameter> allParameters) {
+  void runScope(
+    ScopeDefinition scopeDefinition,
+    Map<CheckedComponent, Parameter<Object?>> allParameters,
+  ) {
     var scope = getOrCreateScopeQualifier(
-        scopeDefinition.qualifier.value, scopeDefinition.qualifier);
+      scopeDefinition.qualifier.value,
+      scopeDefinition.qualifier,
+    );
 
-    scope.scopeDefinition.definitions.forEach((it) {
+    for (var it in scope.scopeDefinition.definitions) {
       runDefinition(allParameters, it, scope);
-    });
+    }
   }
 }
 
-void runDefinition(Map<CheckedComponent, Parameter> allParameters,
-    ProviderDefinition it, Scope scope) {
+void runDefinition(
+  Map<CheckedComponent, Parameter<Object?>> allParameters,
+  ProviderDefinition<Object?> it,
+  Scope scope,
+) {
   var parameters =
       allParameters[CheckedComponent(it.qualifier, it.primaryType)];
   parameters ??= emptyParameter();
 
-  scope.getWithType(it.primaryType, it.qualifier, parameters);
+  scope.getWithType<Object?>(it.primaryType, it.qualifier, parameters);
 }

@@ -1,0 +1,5 @@
+# Develop against the koin package in this repository instead of the
+# published version. pub ignores this file when the package is published.
+dependency_overrides:
+  koin:
+    path: ../koin

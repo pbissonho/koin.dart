@@ -1,3 +1,10 @@
+## Unreleased
+
+- BREAKING: requires Dart 3.7 or newer.
+- `kt_dart` and `pedantic` are no longer dependencies; lints come from
+  `package:lints`.
+- The example is a plain Dart package (it no longer needs Flutter).
+
 
 ## 0.13.0-nullsafety.0 
 
