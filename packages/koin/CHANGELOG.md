@@ -27,6 +27,15 @@
   list passed to it.
 - `createdAtStart` on `factory` and `factoryWithParam` is deprecated: it never
   had an effect.
+- Fix: definitions and scopes are keyed by `Type` instead of the type's name,
+  so same-named classes from different libraries no longer collide.
+  BREAKING: `TypeQualifier` compares the type and never equals a
+  `StringQualifier`; `ScopeRegistry.scopeDefinitions` is keyed by `Qualifier`.
+- New: circular dependencies throw `CircularDependencyException` with the
+  full path (e.g. `A -> B -> A`) instead of overflowing the stack. Factories
+  may still resolve themselves recursively.
+- Fix: instances are disposed in reverse creation order, child scopes before
+  the root scope, and a single bound to several types is disposed once.
 
 
 ## 0.15.0-nullsafety.0 
