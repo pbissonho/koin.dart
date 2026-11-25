@@ -17,11 +17,11 @@ class InstanceRegistry {
   final Koin koin;
   final Scope _scope;
 
-  final _instances = <String, InstanceFactory>{};
+  final _instances = <String, InstanceFactory<Object?>>{};
 
   InstanceRegistry(this.koin, this._scope);
 
-  void create(Set<ProviderDefinition> definitions) {
+  void create(Set<ProviderDefinition<Object?>> definitions) {
     for (var definition in definitions) {
       if (_scope.scopeDefinition.isRoot) {
         koin.logger.isAtdebug('- $definition', Level.debug);
@@ -32,7 +32,10 @@ class InstanceRegistry {
     }
   }
 
-  void saveDefinition(ProviderDefinition definition, {bool override = false}) {
+  void saveDefinition(
+    ProviderDefinition<Object?> definition, {
+    bool override = false,
+  }) {
     var defOverride = definition.options.override || override;
     var instanceFactory = createInstanceFactory(koin, definition);
     saveInstance(
@@ -57,11 +60,11 @@ class InstanceRegistry {
     }
   }
 
-  InstanceFactory createInstanceFactory(
+  InstanceFactory<Object?> createInstanceFactory(
     Koin koin,
-    ProviderDefinition definition,
+    ProviderDefinition<Object?> definition,
   ) {
-    InstanceFactory instance;
+    InstanceFactory<Object?> instance;
 
     switch (definition.kind) {
       case Kind.single:
@@ -77,7 +80,7 @@ class InstanceRegistry {
 
   void saveInstance(
     String key,
-    InstanceFactory factory, {
+    InstanceFactory<Object?> factory, {
     bool override = false,
   }) {
     if (_instances.containsKey(key) && !override) {
@@ -89,20 +92,20 @@ class InstanceRegistry {
     }
   }
 
-  void saveInstanceIfPossible(String key, InstanceFactory factory) {
+  void saveInstanceIfPossible(String key, InstanceFactory<Object?> factory) {
     if (!_instances.containsKey(key)) {
       _instances[key] = factory;
     }
   }
 
-  T? resolveInstance<T>(String indexKey, Parameter? parameter) {
+  T? resolveInstance<T>(String indexKey, Parameter<Object?>? parameter) {
     // TODO
     // Validar
     var instance = _instances[indexKey]?.get(defaultInstanceContext(parameter));
     return instance != null ? instance as T : null;
   }
 
-  InstanceContext defaultInstanceContext(Parameter? parameter) {
+  InstanceContext defaultInstanceContext(Parameter<Object?>? parameter) {
     return InstanceContext(koin: koin, scope: _scope, parameter: parameter);
   }
 
@@ -115,7 +118,7 @@ class InstanceRegistry {
 
   void createEagerInstances() {
     _instances.values
-        .whereType<SingleInstanceFactory>()
+        .whereType<SingleInstanceFactory<Object?>>()
         .where((instance) => instance.beanDefinition.options.isCreatedAtStart)
         .forEach(
           (instance) =>
@@ -135,9 +138,14 @@ class InstanceRegistry {
         .toList();
   }
 
-  List<InstanceFactory> getAllFactoryAsList() => _instances.values.toList();
+  List<InstanceFactory<Object?>> getAllFactoryAsList() =>
+      _instances.values.toList();
 
-  S bind<S>(Type primaryType, Type secondaryType, Parameter? parameter) {
+  S bind<S>(
+    Type primaryType,
+    Type secondaryType,
+    Parameter<Object?>? parameter,
+  ) {
     var instance = _instances.values.firstWhereOrNull((instance) {
       final canBind = instance.beanDefinition.canBind(
         primaryType,
@@ -149,11 +157,11 @@ class InstanceRegistry {
     return instance?.get(defaultInstanceContext(parameter)) as S;
   }
 
-  void disposeDefinition(ProviderDefinition definition) {
+  void disposeDefinition(ProviderDefinition<Object?> definition) {
     _instances.removeWhere((_, it) => it.beanDefinition == definition);
   }
 
-  void createDefinition(ProviderDefinition definition) {
+  void createDefinition(ProviderDefinition<Object?> definition) {
     saveDefinition(definition, override: false);
   }
 }

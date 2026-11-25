@@ -9,12 +9,12 @@ extension KoinApplicationEx<T> on KoinApplication {
     expect(koin.scopeRegistry.size(), count);
   }
 
-  ProviderDefinition? getBeanDefinition(Type type) {
+  ProviderDefinition<Object?>? getBeanDefinition(Type type) {
     return koin.scopeRegistry.rootScope.scopeDefinition.definitions
         .firstWhereOrNull((it) => it.primaryType == type);
   }
 
-  InstanceFactory? getInstanceFactory(Type type) {
+  InstanceFactory<Object?>? getInstanceFactory(Type type) {
     return koin.scopeRegistry.rootScope
         .getAllInstanceFactory()
         .firstWhereOrNull((it) => it.beanDefinition.primaryType == type);
@@ -22,13 +22,13 @@ extension KoinApplicationEx<T> on KoinApplication {
 }
 
 extension ScopeEx<T> on Scope {
-  ProviderDefinition? getBeanDefinition(Type type) {
+  ProviderDefinition<Object?>? getBeanDefinition(Type type) {
     return scopeDefinition.definitions.firstWhereOrNull(
       (it) => it.primaryType == type,
     );
   }
 
-  InstanceFactory? getInstanceFactory(Type type) {
+  InstanceFactory<Object?>? getInstanceFactory(Type type) {
     return getAllInstanceFactory().firstWhereOrNull(
       (it) => it.beanDefinition.primaryType == type,
     );

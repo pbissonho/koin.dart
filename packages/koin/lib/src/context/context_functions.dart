@@ -7,7 +7,7 @@ import 'context_handler.dart';
 /// Start a Koin Application as StandAlone
 ///
 KoinApplication startKoin(
-  Function(KoinApplication app) appDeclaration, {
+  void Function(KoinApplication app) appDeclaration, {
   KoinContext? koinContext,
 }) {
   koinContext ??= GlobalContext();
@@ -23,7 +23,7 @@ KoinApplication startKoin(
 /// Start a Koin Application as StandAlone
 ///
 Future<void> asyncStartKoin(
-  Function(KoinApplication app) appDeclaration, {
+  void Function(KoinApplication app) appDeclaration, {
   KoinContext? koinContext,
 }) async {
   await Future.microtask(() {

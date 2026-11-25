@@ -2,7 +2,7 @@ import 'package:koin/internals.dart';
 import 'package:test/test.dart';
 
 void main() {
-  late Parameter definitionParameter;
+  late Parameter<Object?> definitionParameter;
 
   setUp(() {
     definitionParameter = Parameter(50);

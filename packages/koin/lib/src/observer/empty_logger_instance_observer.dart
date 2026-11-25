@@ -5,9 +5,9 @@ class EmptyLoggerObserver implements LoggerObserver {
   EmptyLoggerObserver();
 
   @override
-  void onDispose(InstanceFactory instanceFactory) {}
+  void onDispose(InstanceFactory<Object?> instanceFactory) {}
   @override
   void onResolve(String type, String duration) {}
   @override
-  void onCreate(InstanceFactory instanceFactory) {}
+  void onCreate(InstanceFactory<Object?> instanceFactory) {}
 }

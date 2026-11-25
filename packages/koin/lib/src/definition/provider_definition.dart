@@ -148,7 +148,7 @@ class ProviderDefinition<T> {
   ///
   /// Definition Binding
   ///
-  ProviderDefinition bind<S>() {
+  ProviderDefinition<Object?> bind<S>() {
     final newTypes = List<Type>.from([S]);
     newTypes.addAll(secondaryTypes);
 
@@ -161,7 +161,7 @@ class ProviderDefinition<T> {
   ///
   /// Definition Bindings
   ///
-  ProviderDefinition binds(List<Type> types) {
+  ProviderDefinition<Object?> binds(List<Type> types) {
     types.addAll(secondaryTypes);
 
     final copyT = copy(secondaryTypes: types);
@@ -193,7 +193,7 @@ class ProviderDefinition<T> {
 
   @override
   bool operator ==(other) {
-    return other is ProviderDefinition &&
+    return other is ProviderDefinition<Object?> &&
         other.primaryType == primaryType &&
         other.qualifier == qualifier &&
         other.scopeDefinition == scopeDefinition;

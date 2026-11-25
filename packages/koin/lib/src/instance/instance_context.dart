@@ -10,7 +10,7 @@ import '../koin_dart.dart';
 class InstanceContext {
   final Koin koin;
   final Scope scope;
-  Parameter? parameter;
+  Parameter<Object?>? parameter;
 
   InstanceContext({required this.koin, required this.scope, this.parameter}) {
     parameter ??= emptyParameter();

@@ -120,7 +120,7 @@ class Scope with ScopedComponentMixin {
   ///
   ///@return instance of type T or null
   ///
-  T? getOrNull<T>([Qualifier? qualifier, Parameter? parameter]) {
+  T? getOrNull<T>([Qualifier? qualifier, Parameter<Object?>? parameter]) {
     final type = T;
     return getWithTypeOrNull(type, qualifier, parameter);
   }
@@ -136,7 +136,7 @@ class Scope with ScopedComponentMixin {
   T? getWithTypeOrNull<T>(
     Type type,
     Qualifier? qualifier,
-    Parameter? parameter,
+    Parameter<Object?>? parameter,
   ) {
     try {
       return getWithType(type, qualifier, parameter);
@@ -154,7 +154,11 @@ class Scope with ScopedComponentMixin {
   ///
   /// @return instance of type T
   ///
-  T getWithType<T>(Type type, Qualifier? qualifier, Parameter? parameter) {
+  T getWithType<T>(
+    Type type,
+    Qualifier? qualifier,
+    Parameter<Object?>? parameter,
+  ) {
     if (koin.logger.isAt(Level.debug)) {
       final result = Measure.measureDuration(() {
         return resolveInstance<T>(type, qualifier, parameter);
@@ -169,7 +173,11 @@ class Scope with ScopedComponentMixin {
     }
   }
 
-  T resolveInstance<T>(Type type, Qualifier? qualifier, Parameter? parameter) {
+  T resolveInstance<T>(
+    Type type,
+    Qualifier? qualifier,
+    Parameter<Object?>? parameter,
+  ) {
     if (_closed) {
       throw ClosedScopeException('Scope $id is closed');
     }
@@ -209,7 +217,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   T? findInOtherScope<T>(
     Type type,
     Qualifier? qualifier,
-    Parameter? parameter,
+    Parameter<Object?>? parameter,
   ) {
     final scope = _linkedScope.firstWhereOrNull(
       (scope) => scope.getWithTypeOrNull<T>(type, qualifier, parameter) != null,
@@ -283,7 +291,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   List<T> getAllWithType<T>(Type type) => _instanceRegistry.getAllByType(type);
 
   /// Returns all InstanceFactory's scope.
-  List<InstanceFactory> getAllInstanceFactory<T>() {
+  List<InstanceFactory<Object?>> getAllInstanceFactory<T>() {
     return _instanceRegistry.getAllFactoryAsList();
   }
 
@@ -295,7 +303,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   ///
   @override
   S bind<S, T>([Qualifier? qualifier]) {
-    return bindWithType(T, S, emptyParameter());
+    return bindWithType<S>(T, S, emptyParameter());
   }
 
   ///
@@ -307,9 +315,9 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   S bindWithType<S>(
     Type primaryType,
     Type secondaryType,
-    Parameter? parameter,
+    Parameter<Object?>? parameter,
   ) {
-    var definition = _instanceRegistry.bind(
+    final definition = _instanceRegistry.bind<S?>(
       primaryType,
       secondaryType,
       parameter,

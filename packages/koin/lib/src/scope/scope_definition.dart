@@ -9,11 +9,15 @@ import '../definition/definitions.dart';
 class ScopeDefinition {
   final Qualifier qualifier;
   final bool isRoot;
-  final Set<ProviderDefinition> definitions = <ProviderDefinition>{};
+  final Set<ProviderDefinition<Object?>> definitions =
+      <ProviderDefinition<Object?>>{};
 
   ScopeDefinition(this.qualifier, {this.isRoot = false});
 
-  void save(ProviderDefinition beanDefinition, {bool forceOverride = false}) {
+  void save(
+    ProviderDefinition<Object?> beanDefinition, {
+    bool forceOverride = false,
+  }) {
     if (definitions.contains(beanDefinition)) {
       if (beanDefinition.options.override || forceOverride) {
         definitions.remove(beanDefinition);
@@ -29,7 +33,7 @@ class ScopeDefinition {
     definitions.add(beanDefinition);
   }
 
-  void remove(ProviderDefinition beanDefinition) {
+  void remove(ProviderDefinition<Object?> beanDefinition) {
     definitions.remove(beanDefinition);
   }
 
@@ -91,7 +95,7 @@ with new definition typed '$type'""");
   }
 
   static String rootScopeId = '-Root-';
-  static Qualifier rootScopeQualifier = named(rootScopeId);
+  static Qualifier rootScopeQualifier = StringQualifier(rootScopeId);
   static ScopeDefinition root() =>
       ScopeDefinition(rootScopeQualifier, isRoot: true);
 }

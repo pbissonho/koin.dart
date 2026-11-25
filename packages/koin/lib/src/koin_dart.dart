@@ -53,7 +53,7 @@ class Koin with ScopedComponentMixin {
   ///
   /// Get a Koin instance if available with return instance of type T or null.
   ///
-  T? getOrNull<T>([Qualifier? qualifier, Parameter? parameter]) {
+  T? getOrNull<T>([Qualifier? qualifier, Parameter<Object?>? parameter]) {
     return _scopeRegistry.rootScope.getOrNull<T>(qualifier, parameter);
   }
 
@@ -67,7 +67,7 @@ class Koin with ScopedComponentMixin {
   S bindWithType<S>(
     Type secondaryType,
     Type primaryType, [
-    Parameter? parameter,
+    Parameter<Object?>? parameter,
   ]) {
     return _scopeRegistry.rootScope.bindWithType(
       primaryType,

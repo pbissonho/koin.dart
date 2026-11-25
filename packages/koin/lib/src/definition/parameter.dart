@@ -31,4 +31,4 @@ class Parameter<T> {
 ///
 /// Builds a [DefinitionParameters] with a null element.
 ///
-Parameter emptyParameter() => Parameter(null);
+Parameter<Object?> emptyParameter() => const Parameter<Object?>(null);

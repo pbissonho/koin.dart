@@ -39,7 +39,10 @@ class Module {
   /// Declare a group a scoped definition with a given scope qualifier
   /// @param qualifier
   ///
-  void scopeWithType(Qualifier qualifier, Function(ScopeDSL dsl) scopeCreate) {
+  void scopeWithType(
+    Qualifier qualifier,
+    void Function(ScopeDSL dsl) scopeCreate,
+  ) {
     var scopeDefinition = ScopeDefinition(qualifier, isRoot: false);
     var scopeCreated = ScopeDSL(scopeDefinition);
     scopeCreate(scopeCreated);

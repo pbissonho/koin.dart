@@ -9,8 +9,8 @@ abstract class ScopeObserver {
 }
 
 abstract class InstanceObserver {
-  void onCreate(InstanceFactory instanceFactory);
-  void onDispose(InstanceFactory instanceFactory);
+  void onCreate(InstanceFactory<Object?> instanceFactory);
+  void onDispose(InstanceFactory<Object?> instanceFactory);
   void onResolve(String type, String duration);
 }
 
@@ -20,7 +20,7 @@ class LoggerObserver implements InstanceObserver {
   LoggerObserver(this._koin);
 
   @override
-  void onDispose(InstanceFactory instanceFactory) {
+  void onDispose(InstanceFactory<Object?> instanceFactory) {
     _koin.logger.isAtdebug(
       '''| dispose instance for ${instanceFactory.beanDefinition}''',
       Level.debug,
@@ -33,7 +33,7 @@ class LoggerObserver implements InstanceObserver {
   }
 
   @override
-  void onCreate(InstanceFactory instanceFactory) {
+  void onCreate(InstanceFactory<Object?> instanceFactory) {
     _koin.logger.isAtdebug(
       '''| create instance for ${instanceFactory.beanDefinition}''',
       Level.debug,
