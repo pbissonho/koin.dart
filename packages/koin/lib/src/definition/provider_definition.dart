@@ -78,8 +78,8 @@ class ProviderDefinition<T> {
 
   ProviderDefinition<T> copy(
       {List<Type>? secondaryTypes, Callback<T>? onDispose}) {
-    var newSecondaryTypes;
-    var onDisposeCopy;
+    List<Type> newSecondaryTypes;
+    Callback<T> onDisposeCopy;
 
     if (secondaryTypes == null) {
       newSecondaryTypes = this.secondaryTypes;
@@ -113,7 +113,7 @@ class ProviderDefinition<T> {
     final defScope =
         scopeDefinition.isRoot ? '' : 'scope:${scopeDefinition.qualifier}';
 
-    late final defOtherTypes;
+    late final String defOtherTypes;
 
     if (secondaryTypes.isNotEmpty) {
       final typesAsString =

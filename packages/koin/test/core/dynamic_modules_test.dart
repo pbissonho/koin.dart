@@ -1,5 +1,4 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/context/context_functions.dart';
 import 'package:koin/src/context/context_handler.dart';
 import 'package:koin/src/internal/exceptions.dart';
 import 'package:test/test.dart';
@@ -7,7 +6,6 @@ import 'package:test/test.dart';
 import '../components.dart';
 import 'package:koin/src/definition/provider_definition.dart';
 import '../extensions/koin_application_ext.dart';
-import 'package:koin/src/qualifier.dart';
 
 void main() {
   test('should unload single definition', () {

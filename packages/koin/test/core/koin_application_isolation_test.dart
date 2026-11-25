@@ -1,6 +1,6 @@
 import 'package:koin/instance_factory.dart';
+import 'package:koin/src/internal/exceptions.dart';
 import 'package:koin/koin.dart';
-import 'package:koin/src/context/context_functions.dart';
 import 'package:koin/src/context/context_handler.dart';
 import 'package:test/test.dart';
 
@@ -110,18 +110,13 @@ void main() {
     koinA.koin.get<ModelB>();
     koinB.koin.get<ModelC>();
 
-    try {
-      koinB.koin.get<ModelA>();
-      fail('');
-    } catch (e) {}
-    try {
-      koinB.koin.get<ModelB>();
-      fail('');
-    } catch (e) {}
-    try {
-      koinA.koin.get<ModelC>();
-      fail('');
-    } catch (e) {}
+    // Each application must only resolve its own definitions.
+    expect(() => koinB.koin.get<ModelA>(),
+        throwsA(isA<NoBeanDefFoundException>()));
+    expect(() => koinB.koin.get<ModelB>(),
+        throwsA(isA<NoBeanDefFoundException>()));
+    expect(() => koinA.koin.get<ModelC>(),
+        throwsA(isA<NoBeanDefFoundException>()));
   });
 }
 

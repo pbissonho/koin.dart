@@ -24,10 +24,7 @@ import '../registry/instance_registry.dart';
 import 'package:kt_dart/kt.dart';
 
 import '../definition/provider_definition.dart';
-import '../koin_dart.dart';
 
-import '../logger.dart';
-import '../qualifier.dart';
 import 'scope_definition.dart';
 
 // ignore: one_member_abstracts
@@ -97,14 +94,16 @@ class Scope with ScopedComponentMixin {
     }
   }
 
+  @override
   T get<T>([Qualifier? qualifier]) {
     final type = T;
     return getWithType(type, qualifier, emptyParameter());
   }
 
-  T getWithParam<T, P>(P parameter, {Qualifier? qualifier}) {
+  @override
+  T getWithParam<T, P>(P param, {Qualifier? qualifier}) {
     final type = T;
-    return getWithType(type, qualifier, Parameter<P>(parameter));
+    return getWithType(type, qualifier, Parameter<P>(param));
   }
 
   @override
@@ -275,6 +274,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   ///
   ///@return instance of type S
   ///
+  @override
   S bind<S, T>([Qualifier? qualifier]) {
     return bindWithType(T, S, emptyParameter());
   }
@@ -312,9 +312,9 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
     koin.logger.isAtInfo("closing scope:'$id'", Level.debug);
 
     // call on close from callbacks
-    callbacks.forEach((callback) {
+    for (var callback in callbacks) {
       callback.onScopeClose();
-    });
+    }
     callbacks.clear();
 
     _instanceRegistry.close();

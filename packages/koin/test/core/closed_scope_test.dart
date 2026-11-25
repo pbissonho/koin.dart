@@ -1,5 +1,4 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/context/context_functions.dart';
 import 'package:test/test.dart';
 import 'package:koin/internals.dart';
 import '../components.dart';
@@ -49,7 +48,7 @@ void main() {
       app.printLogger(level: Level.debug).module(Module()
         ..scope<ScopeType>((scope) {
           scope.scoped((s) => MySingle(10))
-            ..onClose((a) {
+            .onClose((a) {
               print(a.id);
             }, onDisposeUnitialized: () {});
         }));
@@ -68,7 +67,7 @@ void main() {
       app.printLogger().module(Module()
         ..scope<ScopeType>((scope) {
           scope.scoped((s) => CustomSingle(10))
-            ..onClose((a) {
+            .onClose((a) {
               a.id = 50;
             }, onDisposeUnitialized: () {});
         }));

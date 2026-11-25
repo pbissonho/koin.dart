@@ -55,7 +55,7 @@ Qualifier qualifier<T>([String? name]) {
 /// String Qualifier
 class StringQualifier extends Qualifier {
   /// String Qualifier
-  StringQualifier(String value) : super(value);
+  StringQualifier(super.value);
 
   @override
   String toString() {

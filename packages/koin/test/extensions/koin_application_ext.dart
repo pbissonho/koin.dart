@@ -1,5 +1,4 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/definition/provider_definition.dart';
 import 'package:koin/src/instance/instance_factory.dart';
 import 'package:test/test.dart';
 import 'package:kt_dart/kt.dart';

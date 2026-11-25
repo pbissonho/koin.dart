@@ -5,7 +5,6 @@ import 'package:koin/src/definition/definitions.dart';
 import 'package:koin/src/instance/instance_context.dart';
 import 'package:koin/src/koin_dart.dart';
 import 'package:koin/src/module.dart';
-import 'package:koin/src/scope/scope.dart';
 import 'package:test/test.dart';
 
 import '../components.dart';

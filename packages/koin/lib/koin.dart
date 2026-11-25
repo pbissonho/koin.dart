@@ -1,4 +1,4 @@
-library koin;
+library;
 
 export 'src/context/context_functions.dart';
 export 'src/scope/scope.dart' show ScopeCallback;

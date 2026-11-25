@@ -36,7 +36,7 @@ class SingleInstanceFactory<T> extends InstanceFactory<T> {
   void dispose() {
     if (created) {
       if (_state != null) {
-        beanDefinition.onDispose.runCallback(_state!);
+        beanDefinition.onDispose.runCallback(_state as T);
       }
     } else {
       beanDefinition.onDispose.runCallbackUninitializedValue();

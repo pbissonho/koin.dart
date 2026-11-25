@@ -28,15 +28,15 @@ Message: $msg''';
 }
 
 class ClosedScopeException extends KoinException {
-  ClosedScopeException(String msg) : super(msg);
+  ClosedScopeException(super.msg);
 }
 
 class DefinitionOverrideException extends KoinException {
-  DefinitionOverrideException(String msg) : super(msg);
+  DefinitionOverrideException(super.msg);
 }
 
 class DefinitionParameterException extends KoinException {
-  DefinitionParameterException(String msg) : super(msg);
+  DefinitionParameterException(super.msg);
 }
 
 class InstanceCreationException extends KoinException {
@@ -47,33 +47,33 @@ class InstanceCreationException extends KoinException {
 }
 
 class KoinAppAlreadyStartedException extends KoinException {
-  KoinAppAlreadyStartedException(String msg) : super(msg);
+  KoinAppAlreadyStartedException(super.msg);
 }
 
 class MissingPropertyException extends KoinException {
-  MissingPropertyException(String msg) : super(msg);
+  MissingPropertyException(super.msg);
 }
 
 class NoBeanDefFoundException extends KoinException {
-  NoBeanDefFoundException(String msg) : super(msg);
+  NoBeanDefFoundException(super.msg);
 }
 
 class NoParameterFoundException extends KoinException {
-  NoParameterFoundException(String msg) : super(msg);
+  NoParameterFoundException(super.msg);
 }
 
 class NoScopeDefFoundException extends KoinException {
-  NoScopeDefFoundException(String msg) : super(msg);
+  NoScopeDefFoundException(super.msg);
 }
 
 class ScopeAlreadyCreatedException extends KoinException {
-  ScopeAlreadyCreatedException(String msg) : super(msg);
+  ScopeAlreadyCreatedException(super.msg);
 }
 
 class ScopeNotCreatedException extends KoinException {
-  ScopeNotCreatedException(String msg) : super(msg);
+  ScopeNotCreatedException(super.msg);
 }
 
 class IllegalStateException extends KoinException {
-  IllegalStateException(String msg) : super(msg);
+  IllegalStateException(super.msg);
 }

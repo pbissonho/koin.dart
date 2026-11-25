@@ -39,7 +39,7 @@ class InstanceRegistry {
         indexKey(definition.primaryType, definition.qualifier), instanceFactory,
         override: defOverride);
 
-    definition.secondaryTypes.forEach((secondary) {
+    for (var secondary in definition.secondaryTypes) {
       if (defOverride) {
         saveInstance(indexKey(secondary, definition.qualifier), instanceFactory,
             override: defOverride);
@@ -47,7 +47,7 @@ class InstanceRegistry {
         saveInstanceIfPossible(
             indexKey(secondary, definition.qualifier), instanceFactory);
       }
-    });
+    }
   }
 
   InstanceFactory createInstanceFactory(
