@@ -1,7 +1,7 @@
 import '../definition/definition.dart';
 import '../internal/exceptions.dart';
 import '../qualifier.dart';
-import 'package:kt_dart/kt.dart';
+import 'package:collection/collection.dart';
 
 import '../definition/provider_definition.dart';
 import '../definition/definitions.dart';
@@ -9,7 +9,7 @@ import '../definition/definitions.dart';
 class ScopeDefinition {
   final Qualifier qualifier;
   final bool isRoot;
-  final KtHashSet<ProviderDefinition> definitions = KtHashSet.empty();
+  final Set<ProviderDefinition> definitions = <ProviderDefinition>{};
 
   ScopeDefinition(this.qualifier, {this.isRoot = false});
 
@@ -18,7 +18,9 @@ class ScopeDefinition {
       if (beanDefinition.options.override || forceOverride) {
         definitions.remove(beanDefinition);
       } else {
-        final current = definitions.firstOrNull((it) => it == beanDefinition);
+        final current = definitions.firstWhereOrNull(
+          (it) => it == beanDefinition,
+        );
         throw DefinitionOverrideException("""
       Definition '$beanDefinition' try to override existing definition. 
       Please use override option or check for definition '$current'""");
@@ -31,7 +33,7 @@ class ScopeDefinition {
     definitions.remove(beanDefinition);
   }
 
-  int size() => definitions.size;
+  int size() => definitions.length;
 
   ProviderDefinition<T> saveNewDefinition<T>(
     T instance,
@@ -41,7 +43,7 @@ class ScopeDefinition {
   }) {
     final type = T;
 
-    final found = definitions.firstOrNull(
+    final found = definitions.firstWhereOrNull(
       (def) => def.isIt(type, qualifier, this),
     );
 
@@ -69,7 +71,7 @@ with new definition typed '$type'""");
   }
 
   void unloadDefinitions(ScopeDefinition scopeDefinitionn) {
-    scopeDefinitionn.definitions.forEach(definitions.remove);
+    definitions.removeAll(scopeDefinitionn.definitions.toList());
   }
 
   @override

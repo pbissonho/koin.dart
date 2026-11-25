@@ -8,3 +8,6 @@ environment:
 dependencies:
   koin:
     path: ../
+
+dev_dependencies:
+  lints: ^6.1.0

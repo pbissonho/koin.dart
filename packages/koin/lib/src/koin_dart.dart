@@ -21,7 +21,6 @@ import 'koin_component.dart';
 
 import 'logger.dart';
 import 'module.dart';
-import 'package:kt_dart/kt.dart';
 import 'observer/observer.dart';
 import 'scope/scope_definition.dart';
 import '../scope_instance.dart';
@@ -36,9 +35,8 @@ class Koin with ScopedComponentMixin {
   late final ScopeRegistry _scopeRegistry;
   late Logger logger;
   late LoggerObserver loggerObserver;
-  final KtHashSet<ScopeObserver> _scopeObserves =
-      KtHashSet<ScopeObserver>.empty();
-  final KtHashSet<Module> _modules = KtHashSet<Module>.empty();
+  final Set<ScopeObserver> _scopeObserves = <ScopeObserver>{};
+  final Set<Module> _modules = <Module>{};
 
   void withScopeObserver(ScopeObserver scopeObserver) {
     _scopeObserves.add(scopeObserver);
@@ -209,15 +207,15 @@ class Koin with ScopedComponentMixin {
   /// Close all resources from context
   ///
   void close() {
-    _modules.forEach((m) {
+    for (var m in _modules) {
       m.isLoaded = false;
-    });
+    }
     _modules.clear();
     _scopeRegistry.close();
   }
 
   void loadModules(List<Module> modules) {
-    _modules.addAll(KtHashSet.from(modules));
+    _modules.addAll(modules);
     _scopeRegistry.loadModules(modules);
   }
 
@@ -237,7 +235,7 @@ class Koin with ScopedComponentMixin {
 
   void unloadModules(List<Module> modules) {
     _scopeRegistry.unloadModules(modules);
-    _modules.removeAll(KtHashSet.from(modules));
+    _modules.removeAll(modules);
   }
 
   void createRootScope() {

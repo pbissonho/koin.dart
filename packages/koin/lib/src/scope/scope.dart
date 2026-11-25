@@ -21,7 +21,7 @@ import '../instance/instance_factory.dart';
 
 import '../measure.dart';
 import '../registry/instance_registry.dart';
-import 'package:kt_dart/kt.dart';
+import 'package:collection/collection.dart';
 
 import '../definition/provider_definition.dart';
 
@@ -38,7 +38,7 @@ class Scope with ScopedComponentMixin {
   final Koin koin;
   final dynamic source;
 
-  final KtHashSet<Scope> _linkedScope = KtHashSet<Scope>.empty();
+  final Set<Scope> _linkedScope = <Scope>{};
   late final InstanceRegistry _instanceRegistry;
   bool _closed = false;
 
@@ -54,10 +54,8 @@ class Scope with ScopedComponentMixin {
     _instanceRegistry = InstanceRegistry(koin, this);
   }
 
-  void create(KtList<Scope> links) {
-    _instanceRegistry.create(
-      KtHashSet.from(scopeDefinition.definitions.asSet()),
-    );
+  void create(List<Scope> links) {
+    _instanceRegistry.create(Set.of(scopeDefinition.definitions));
     _linkedScope.addAll(links);
   }
 
@@ -80,7 +78,7 @@ class Scope with ScopedComponentMixin {
   ///
   void linkTo(List<Scope> scopes) {
     if (!scopeDefinition.isRoot) {
-      _linkedScope.addAll(KtList.from(scopes));
+      _linkedScope.addAll(scopes);
     } else {
       throw IllegalStateException("Can't add scope link to a root scope");
     }
@@ -91,7 +89,7 @@ class Scope with ScopedComponentMixin {
   ////
   void unlink(List<Scope> scopes) {
     if (!scopeDefinition.isRoot) {
-      _linkedScope.removeAll((KtList.from(scopes)));
+      _linkedScope.removeAll(scopes);
     } else {
       throw IllegalStateException("Can't remove scope link to a root scope");
     }
@@ -213,7 +211,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
     Qualifier? qualifier,
     Parameter? parameter,
   ) {
-    final scope = _linkedScope.firstOrNull(
+    final scope = _linkedScope.firstWhereOrNull(
       (scope) => scope.getWithTypeOrNull<T>(type, qualifier, parameter) != null,
     );
 
@@ -285,7 +283,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   List<T> getAllWithType<T>(Type type) => _instanceRegistry.getAllByType(type);
 
   /// Returns all InstanceFactory's scope.
-  KtList<InstanceFactory> getAllInstanceFactory<T>() {
+  List<InstanceFactory> getAllInstanceFactory<T>() {
     return _instanceRegistry.getAllFactoryAsList();
   }
 

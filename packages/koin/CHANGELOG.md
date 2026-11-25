@@ -1,3 +1,14 @@
+## Unreleased
+
+- BREAKING: requires Dart 3.7 or newer.
+- BREAKING: `kt_dart` is no longer a dependency. Public members that exposed
+  `kt_dart` collections now use Dart core collections:
+  `ScopeDefinition.definitions` is a `Set`, `ScopeRegistry.scopeDefinitions`
+  is a `Map`, `Scope.getAllInstanceFactory()` returns a `List` and
+  `Scope.create` takes a `List<Scope>`.
+- `Measure.measureDuration` is generic and returns `MeasureResult<T>`.
+- Moved off pre-release dependencies; lints now come from `package:lints`.
+
 
 ## 0.15.0-nullsafety.0 
 

@@ -1,6 +1,5 @@
 import 'package:koin/koin.dart';
 import 'package:test/test.dart';
-import 'package:kt_dart/kt.dart';
 import '../components.dart';
 
 void main() {
@@ -16,7 +15,7 @@ void main() {
           );
         }).koin;
 
-    var def = koin.scopeRegistry.scopeDefinitions.values.first(
+    var def = koin.scopeRegistry.scopeDefinitions.values.firstWhere(
       (def) => def.qualifier == scopeKey,
     );
     expect(def.qualifier, scopeKey);
@@ -39,12 +38,12 @@ void main() {
           );
         }).koin;
 
-    var defA = koin.scopeRegistry.scopeDefinitions.values.first(
+    var defA = koin.scopeRegistry.scopeDefinitions.values.firstWhere(
       (def) => def.qualifier == named('A'),
     );
     expect(defA.qualifier, StringQualifier('A'));
 
-    var defB = koin.scopeRegistry.scopeDefinitions.values.first(
+    var defB = koin.scopeRegistry.scopeDefinitions.values.firstWhere(
       (def) => def.qualifier == named('B'),
     );
     expect(defB.qualifier, StringQualifier('B'));

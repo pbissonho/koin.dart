@@ -1,6 +1,6 @@
 import '../definition/parameter.dart';
 import '../internal/exceptions.dart';
-import 'package:kt_dart/kt.dart';
+import 'package:collection/collection.dart';
 
 import '../scope/scope.dart';
 
@@ -17,19 +17,19 @@ class InstanceRegistry {
   final Koin koin;
   final Scope _scope;
 
-  final _instances = KtHashMap<String, InstanceFactory>.empty();
+  final _instances = <String, InstanceFactory>{};
 
   InstanceRegistry(this.koin, this._scope);
 
-  void create(KtHashSet<ProviderDefinition> definitions) {
-    definitions.forEach((definition) {
+  void create(Set<ProviderDefinition> definitions) {
+    for (var definition in definitions) {
       if (_scope.scopeDefinition.isRoot) {
         koin.logger.isAtdebug('- $definition', Level.debug);
       } else {
         koin.logger.isAtdebug('scope -> $definition', Level.debug);
       }
       saveDefinition(definition, override: false);
-    });
+    }
   }
 
   void saveDefinition(ProviderDefinition definition, {bool override = false}) {
@@ -107,14 +107,16 @@ class InstanceRegistry {
   }
 
   void close() {
-    _instances.values.forEach((it) => it.dispose());
+    for (var it in _instances.values) {
+      it.dispose();
+    }
     _instances.clear();
   }
 
   void createEagerInstances() {
     _instances.values
-        .filterIsInstance<SingleInstanceFactory>()
-        .filter((instance) => instance.beanDefinition.options.isCreatedAtStart)
+        .whereType<SingleInstanceFactory>()
+        .where((instance) => instance.beanDefinition.options.isCreatedAtStart)
         .forEach(
           (instance) =>
               instance.get(InstanceContext(koin: koin, scope: _scope)),
@@ -124,19 +126,19 @@ class InstanceRegistry {
   List<T> getAllByType<T>(Type type) {
     var instancesSet = _instances.values.toSet();
 
-    var potencialKeys = instancesSet.filter(
+    var potencialKeys = instancesSet.where(
       (instance) => instance.beanDefinition.hasType(type),
     );
 
     return potencialKeys
         .map((instance) => instance.get(defaultInstanceContext(null)) as T)
-        .asList();
+        .toList();
   }
 
-  KtList<InstanceFactory> getAllFactoryAsList() => _instances.values.toList();
+  List<InstanceFactory> getAllFactoryAsList() => _instances.values.toList();
 
   S bind<S>(Type primaryType, Type secondaryType, Parameter? parameter) {
-    var instance = _instances.values.firstOrNull((instance) {
+    var instance = _instances.values.firstWhereOrNull((instance) {
       final canBind = instance.beanDefinition.canBind(
         primaryType,
         secondaryType,
@@ -148,10 +150,7 @@ class InstanceRegistry {
   }
 
   void disposeDefinition(ProviderDefinition definition) {
-    var ids = _instances
-        .filter((it) => it.value.beanDefinition == definition)
-        .map((it) => it.key);
-    ids.forEach(_instances.remove);
+    _instances.removeWhere((_, it) => it.beanDefinition == definition);
   }
 
   void createDefinition(ProviderDefinition definition) {

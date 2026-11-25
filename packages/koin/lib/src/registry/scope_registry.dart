@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import '../internal/exceptions.dart';
-import 'package:kt_dart/kt.dart';
+import 'package:collection/collection.dart';
 
 import '../koin_dart.dart';
 import '../module.dart';
@@ -32,8 +32,8 @@ class ScopeRegistry {
 
   @protected
   @visibleForTesting
-  KtHashMap<String, ScopeDefinition> scopeDefinitions = KtHashMap.empty();
-  final _scopes = KtHashMap<String, Scope>.empty();
+  Map<String, ScopeDefinition> scopeDefinitions = <String, ScopeDefinition>{};
+  final _scopes = <String, Scope>{};
 
   Scope? _rootScope;
   Scope get rootScope => _rootScope!;
@@ -42,7 +42,7 @@ class ScopeRegistry {
   int size() {
     return scopeDefinitions.values
         .map<int>((scopeDefinition) => scopeDefinition.size())
-        .sum();
+        .sum;
   }
 
   ScopeRegistry(this.koin);
@@ -74,7 +74,7 @@ class ScopeRegistry {
 
   void declareInstances(ScopeDefinition scopeDefinition) {
     _scopes.values
-        .filter((it) => it.scopeDefinition == scopeDefinition)
+        .where((it) => it.scopeDefinition == scopeDefinition)
         .forEach((it) => it.loadDefinitions(scopeDefinition));
   }
 
@@ -153,12 +153,8 @@ class ScopeRegistry {
       source: source,
     );
 
-    KtList<Scope> links;
-    if (_rootScope == null) {
-      links = emptyList();
-    } else {
-      links = listOf(_rootScope!);
-    }
+    final root = _rootScope;
+    final links = <Scope>[if (root != null) root];
     scope.create(links);
     return scope;
   }
@@ -179,9 +175,9 @@ class ScopeRegistry {
   }
 
   void clearScopes() {
-    _scopes.values.forEach((scope) {
+    for (var scope in _scopes.values) {
       scope.clear();
-    });
+    }
   }
 
   void unloadModules(Iterable<Module> modules) {
@@ -198,15 +194,15 @@ class ScopeRegistry {
   void unloadDefinitions(ScopeDefinition scopeDefinition) {
     unloadInstances(scopeDefinition);
     scopeDefinitions.values
-        .firstOrNull((it) => it == scopeDefinition)
+        .firstWhereOrNull((it) => it == scopeDefinition)
         ?.unloadDefinitions(scopeDefinition);
   }
 
   void unloadInstances(ScopeDefinition scopeDefinition) {
-    _scopes.values
-        .filter((it) => it.scopeDefinition == scopeDefinition)
-        .forEach((it) {
-          it.disposeInstances(scopeDefinition);
-        });
+    _scopes.values.where((it) => it.scopeDefinition == scopeDefinition).forEach(
+      (it) {
+        it.disposeInstances(scopeDefinition);
+      },
+    );
   }
 }

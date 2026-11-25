@@ -7,8 +7,6 @@ import 'package:test/test.dart';
 import '../components.dart';
 import '../extensions/koin_application_ext.dart';
 
-import 'package:kt_dart/collection.dart';
-
 void main() {
   test('can isolate several koin apps', () {
     var app1 = koinApplication((app) {
@@ -35,7 +33,7 @@ void main() {
     app.getBeanDefinition(ComponentA);
 
     final factoryInstance =
-        app.koin.scopeRegistry.rootScope.getAllInstanceFactory().first(
+        app.koin.scopeRegistry.rootScope.getAllInstanceFactory().firstWhere(
               (factory) => factory.beanDefinition.primaryType == ComponentA,
             )
             as SingleInstanceFactory;
