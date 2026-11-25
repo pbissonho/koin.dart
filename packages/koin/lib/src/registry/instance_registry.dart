@@ -21,6 +21,11 @@ class InstanceRegistry {
 
   final _instances = <DefinitionKey, InstanceFactory<Object?>>{};
 
+  /// Singles in the order their instance was created. An instance is created
+  /// after the instances it depends on, so disposing in reverse order never
+  /// disposes a dependency before its dependants.
+  final _creationOrder = <InstanceFactory<Object?>>[];
+
   InstanceRegistry(this.koin, this._scope);
 
   void create(Set<ProviderDefinition<Object?>> definitions) {
@@ -70,7 +75,11 @@ class InstanceRegistry {
 
     switch (definition.kind) {
       case Kind.single:
-        instance = SingleInstanceFactory(koin, definition);
+        instance = SingleInstanceFactory(
+          koin,
+          definition,
+          onCreated: _creationOrder.add,
+        );
         break;
       case Kind.factory:
         instance = FactoryInstanceFactory(koin, definition);
@@ -114,10 +123,19 @@ class InstanceRegistry {
     return InstanceContext(koin: koin, scope: _scope, parameter: parameter);
   }
 
+  /// Disposes every factory once: created singles in reverse creation order,
+  /// then the rest.
   void close() {
-    for (var it in _instances.values) {
-      it.dispose();
+    // A factory is stored once per bound type.
+    final remaining = _instances.values.toSet();
+    for (final factory in _creationOrder.reversed) {
+      // Skip factories that were replaced or already disposed.
+      if (remaining.remove(factory)) factory.dispose();
     }
+    for (final factory in remaining) {
+      factory.dispose();
+    }
+    _creationOrder.clear();
     _instances.clear();
   }
 
@@ -174,6 +192,7 @@ class InstanceRegistry {
       if (matches) removed.add(factory);
       return matches;
     });
+    _creationOrder.removeWhere(removed.contains);
     for (final factory in removed) {
       factory.dispose();
     }

@@ -181,8 +181,10 @@ class ScopeRegistry {
     _rootScope = null;
   }
 
+  /// Clears every scope, the most recently created first, so child scopes
+  /// are cleared before the root scope their instances may depend on.
   void clearScopes() {
-    for (var scope in _scopes.values) {
+    for (final scope in _scopes.values.toList().reversed) {
       scope.clear();
     }
   }

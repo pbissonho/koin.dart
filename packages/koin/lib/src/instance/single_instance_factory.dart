@@ -25,8 +25,14 @@ import 'instance_factory.dart';
 /// Single definition Instance holder
 ///
 class SingleInstanceFactory<T> extends InstanceFactory<T> {
-  SingleInstanceFactory(Koin koin, ProviderDefinition<T> beanDefinition)
-    : super(koin: koin, beanDefinition: beanDefinition);
+  /// Called once, right after the instance has been created.
+  final void Function(InstanceFactory<Object?> factory)? onCreated;
+
+  SingleInstanceFactory(
+    Koin koin,
+    ProviderDefinition<T> beanDefinition, {
+    this.onCreated,
+  }) : super(koin: koin, beanDefinition: beanDefinition);
 
   T? _state;
 
@@ -61,6 +67,7 @@ class SingleInstanceFactory<T> extends InstanceFactory<T> {
   T get(InstanceContext context) {
     if (!created) {
       _state = createState(context);
+      onCreated?.call(this);
     }
     return _state!;
   }
