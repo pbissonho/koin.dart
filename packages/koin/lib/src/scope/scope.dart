@@ -363,7 +363,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
 
   void clear() {
     _closed = true;
-    koin.logger.isAtInfo("closing scope:'$id'", Level.debug);
+    if (koin.logger.isAt(Level.debug)) koin.logger.info("closing scope:'$id'");
 
     // call on close from callbacks
     for (var callback in callbacks) {

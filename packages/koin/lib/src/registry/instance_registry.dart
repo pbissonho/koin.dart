@@ -30,10 +30,12 @@ class InstanceRegistry {
 
   void create(Set<ProviderDefinition<Object?>> definitions) {
     for (var definition in definitions) {
-      if (_scope.scopeDefinition.isRoot) {
-        koin.logger.isAtdebug('- $definition', Level.debug);
-      } else {
-        koin.logger.isAtdebug('scope -> $definition', Level.debug);
+      if (koin.logger.isAt(Level.debug)) {
+        koin.logger.debug(
+          _scope.scopeDefinition.isRoot
+              ? '- $definition'
+              : 'scope -> $definition',
+        );
       }
       saveDefinition(definition, override: false);
     }

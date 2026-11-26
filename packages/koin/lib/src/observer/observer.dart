@@ -21,9 +21,10 @@ class LoggerObserver implements InstanceObserver {
 
   @override
   void onDispose(InstanceFactory<Object?> instanceFactory) {
-    _koin.logger.isAtdebug(
-      '''| dispose instance for ${instanceFactory.beanDefinition}''',
-      Level.debug,
+    // Check the level first: describing the definition is not free.
+    if (!_koin.logger.isAt(Level.debug)) return;
+    _koin.logger.debug(
+      '| dispose instance for ${instanceFactory.beanDefinition}',
     );
   }
 
@@ -34,9 +35,11 @@ class LoggerObserver implements InstanceObserver {
 
   @override
   void onCreate(InstanceFactory<Object?> instanceFactory) {
-    _koin.logger.isAtdebug(
-      '''| create instance for ${instanceFactory.beanDefinition}''',
-      Level.debug,
+    // Called on every instance creation: check the level before building the
+    // message.
+    if (!_koin.logger.isAt(Level.debug)) return;
+    _koin.logger.debug(
+      '| create instance for ${instanceFactory.beanDefinition}',
     );
   }
 }

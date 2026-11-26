@@ -41,6 +41,9 @@
   scope or of the scopes it is linked to; holding an instance of a scope that
   can close first (e.g. a root single using `getScope(id).get()`) is now an
   error. Turn the check off with `KoinApplication.allowCaptiveDependencies()`.
+- Perf: log messages are only built when their level is enabled. With
+  logging off, creating an instance no longer formats its definition, which
+  makes resolution and container setup faster.
 
 
 ## 0.15.0-nullsafety.0 

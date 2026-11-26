@@ -157,7 +157,9 @@ class Koin with ScopedComponentMixin {
   Scope createScopeT2<T>() => _createScope(T.scopeId, TypeQualifier(T), null);
 
   Scope _createScope(String scopeId, Qualifier qualifier, dynamic source) {
-    logger.isAtdebug('!- create scope - id:$scopeId q:$qualifier', Level.debug);
+    if (logger.isAt(Level.debug)) {
+      logger.debug('!- create scope - id:$scopeId q:$qualifier');
+    }
     return _scopeRegistry.createScope(scopeId, qualifier, source);
   }
 
