@@ -28,52 +28,106 @@ Message: $msg''';
 }
 
 class ClosedScopeException extends KoinException {
-  ClosedScopeException(String msg) : super(msg);
+  ClosedScopeException(super.msg);
 }
 
 class DefinitionOverrideException extends KoinException {
-  DefinitionOverrideException(String msg) : super(msg);
+  DefinitionOverrideException(super.msg);
 }
 
 class DefinitionParameterException extends KoinException {
-  DefinitionParameterException(String msg) : super(msg);
+  DefinitionParameterException(super.msg);
 }
 
 class InstanceCreationException extends KoinException {
-  String exceptionMessage;
+  /// The message of [cause].
+  final String exceptionMessage;
 
-  InstanceCreationException(String msg, this.exceptionMessage)
-      : super('$msg : $exceptionMessage');
+  /// The error thrown by the definition while creating the instance.
+  final Object? cause;
+
+  InstanceCreationException(String msg, this.exceptionMessage, {this.cause})
+    : super('$msg : $exceptionMessage');
+}
+
+/// A problem in how definitions depend on each other, found while an instance
+/// is created. Never wrapped in an [InstanceCreationException].
+abstract class DependencyGraphException extends KoinException {
+  DependencyGraphException(super.msg);
+}
+
+/// Thrown when a definition needs itself, directly or through other
+/// definitions.
+class CircularDependencyException extends DependencyGraphException {
+  /// The types being created, from the first one to the one requested again.
+  final List<Type> path;
+
+  CircularDependencyException(this.path)
+    : super('Circular dependency detected: ${path.join(' -> ')}');
+}
+
+/// Thrown when a shared instance (single or scoped) would hold a shared
+/// instance of a scope that can be closed before it.
+///
+/// A shared instance of a scope may only receive shared instances of that
+/// scope or of the scopes it is linked to (the root scope, or scopes passed to
+/// `Scope.linkTo`). Turn the check off with
+/// `KoinApplication.allowCaptiveDependencies()`.
+class CaptiveDependencyException extends DependencyGraphException {
+  /// The type of the instance being created that would hold the other one.
+  final String holderType;
+
+  /// The id of the scope that owns the holder.
+  final String holderScopeId;
+
+  /// The type of the instance that would be captured.
+  final String capturedType;
+
+  /// The id of the scope that owns the captured instance.
+  final String capturedScopeId;
+
+  CaptiveDependencyException({
+    required this.holderType,
+    required this.holderScopeId,
+    required this.capturedType,
+    required this.capturedScopeId,
+  }) : super(
+         "'$holderType' (scope '$holderScopeId') would hold '$capturedType' "
+         "from scope '$capturedScopeId', which can be closed before it and "
+         'leave a disposed instance behind. Resolve it from a scope that '
+         "lives as long as '$holderType', link scope '$holderScopeId' to "
+         "'$capturedScopeId' with linkTo, or make '$holderType' a factory.",
+       );
 }
 
 class KoinAppAlreadyStartedException extends KoinException {
-  KoinAppAlreadyStartedException(String msg) : super(msg);
+  KoinAppAlreadyStartedException(super.msg);
 }
 
 class MissingPropertyException extends KoinException {
-  MissingPropertyException(String msg) : super(msg);
+  MissingPropertyException(super.msg);
 }
 
 class NoBeanDefFoundException extends KoinException {
-  NoBeanDefFoundException(String msg) : super(msg);
+  NoBeanDefFoundException(super.msg);
 }
 
 class NoParameterFoundException extends KoinException {
-  NoParameterFoundException(String msg) : super(msg);
+  NoParameterFoundException(super.msg);
 }
 
 class NoScopeDefFoundException extends KoinException {
-  NoScopeDefFoundException(String msg) : super(msg);
+  NoScopeDefFoundException(super.msg);
 }
 
 class ScopeAlreadyCreatedException extends KoinException {
-  ScopeAlreadyCreatedException(String msg) : super(msg);
+  ScopeAlreadyCreatedException(super.msg);
 }
 
 class ScopeNotCreatedException extends KoinException {
-  ScopeNotCreatedException(String msg) : super(msg);
+  ScopeNotCreatedException(super.msg);
 }
 
 class IllegalStateException extends KoinException {
-  IllegalStateException(String msg) : super(msg);
+  IllegalStateException(super.msg);
 }

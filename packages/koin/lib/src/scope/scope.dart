@@ -1,6 +1,5 @@
 import '../definition/parameter.dart';
 import '../../koin.dart';
-import '../internal/exceptions.dart';
 import '../instance/instance_factory.dart';
 
 ///
@@ -19,15 +18,11 @@ import '../instance/instance_factory.dart';
 /// limitations under the License.
 ///
 
+import '../definition/definition_key.dart';
 import '../measure.dart';
 import '../registry/instance_registry.dart';
-import 'package:kt_dart/kt.dart';
+import 'package:collection/collection.dart';
 
-import '../definition/provider_definition.dart';
-import '../koin_dart.dart';
-
-import '../logger.dart';
-import '../qualifier.dart';
 import 'scope_definition.dart';
 
 // ignore: one_member_abstracts
@@ -41,24 +36,24 @@ class Scope with ScopedComponentMixin {
   final Koin koin;
   final dynamic source;
 
-  final KtHashSet<Scope> _linkedScope = KtHashSet<Scope>.empty();
+  final Set<Scope> _linkedScope = <Scope>{};
   late final InstanceRegistry _instanceRegistry;
   bool _closed = false;
 
   bool get closed => _closed;
   List<ScopeCallback> callbacks = <ScopeCallback>[];
 
-  Scope(
-      {required this.id,
-      required this.koin,
-      required this.scopeDefinition,
-      this.source}) {
+  Scope({
+    required this.id,
+    required this.koin,
+    required this.scopeDefinition,
+    this.source,
+  }) {
     _instanceRegistry = InstanceRegistry(koin, this);
   }
 
-  void create(KtList<Scope> links) {
-    _instanceRegistry
-        .create(KtHashSet.from(scopeDefinition.definitions.asSet()));
+  void create(List<Scope> links) {
+    _instanceRegistry.create(Set.of(scopeDefinition.definitions));
     _linkedScope.addAll(links);
   }
 
@@ -67,7 +62,8 @@ class Scope with ScopedComponentMixin {
       return source as T;
     } else {
       throw IllegalStateException(
-          "Can't use Scope source for $T - source is:$source");
+        "Can't use Scope source for $T - source is:$source",
+      );
     }
   }
 
@@ -80,7 +76,7 @@ class Scope with ScopedComponentMixin {
   ///
   void linkTo(List<Scope> scopes) {
     if (!scopeDefinition.isRoot) {
-      _linkedScope.addAll(KtList.from(scopes));
+      _linkedScope.addAll(scopes);
     } else {
       throw IllegalStateException("Can't add scope link to a root scope");
     }
@@ -91,25 +87,27 @@ class Scope with ScopedComponentMixin {
   ////
   void unlink(List<Scope> scopes) {
     if (!scopeDefinition.isRoot) {
-      _linkedScope.removeAll((KtList.from(scopes)));
+      _linkedScope.removeAll(scopes);
     } else {
       throw IllegalStateException("Can't remove scope link to a root scope");
     }
   }
 
+  @override
   T get<T>([Qualifier? qualifier]) {
     final type = T;
     return getWithType(type, qualifier, emptyParameter());
   }
 
-  T getWithParam<T, P>(P parameter, {Qualifier? qualifier}) {
+  @override
+  T getWithParam<T, P>(P param, {Qualifier? qualifier}) {
     final type = T;
-    return getWithType(type, qualifier, Parameter<P>(parameter));
+    return getWithType(type, qualifier, Parameter<P>(param));
   }
 
   @override
   S bindWithParam<S, K, P>(P param, {Qualifier? qualifier}) {
-    return bindWithType(K, S, Parameter<P>(param));
+    return bindWithType<S>(K, S, Parameter<P>(param), qualifier: qualifier);
   }
 
   ///
@@ -120,7 +118,7 @@ class Scope with ScopedComponentMixin {
   ///
   ///@return instance of type T or null
   ///
-  T? getOrNull<T>([Qualifier? qualifier, Parameter? parameter]) {
+  T? getOrNull<T>([Qualifier? qualifier, Parameter<Object?>? parameter]) {
     final type = T;
     return getWithTypeOrNull(type, qualifier, parameter);
   }
@@ -134,14 +132,38 @@ class Scope with ScopedComponentMixin {
   /// @return instance of type T or null
   ///
   T? getWithTypeOrNull<T>(
-      Type type, Qualifier? qualifier, Parameter? parameter) {
-    try {
-      return getWithType(type, qualifier, parameter);
-    } catch (e) {
-      koin.logger.error("Can't get instance for $type");
-      return null;
-    }
+    Type type,
+    Qualifier? qualifier,
+    Parameter<Object?>? parameter,
+  ) {
+    // Only a missing definition yields null; errors thrown while creating the
+    // instance propagate to the caller.
+    if (!canResolve(type, qualifier)) return null;
+    return getWithType(type, qualifier, parameter);
   }
+
+  /// Whether instances of this scope may hold shared instances of [other]:
+  /// [other] is this scope or a scope it is linked to, directly or not.
+  ///
+  /// Linked scopes are the scopes this one resolves from (the root scope and
+  /// the ones passed to [linkTo]); they are expected to outlive it.
+  bool canHoldInstancesOf(Scope other) {
+    final visited = <Scope>{};
+    final pending = [this];
+    while (pending.isNotEmpty) {
+      final scope = pending.removeLast();
+      if (identical(scope, other)) return true;
+      if (visited.add(scope)) pending.addAll(scope._linkedScope);
+    }
+    return false;
+  }
+
+  /// Whether this scope, one of its linked scopes or its source can provide
+  /// an instance of [type] with [qualifier], without creating it.
+  bool canResolve(Type type, Qualifier? qualifier) =>
+      _instanceRegistry.contains(DefinitionKey(type, qualifier)) ||
+      _linkedScope.any((scope) => scope.canResolve(type, qualifier)) ||
+      (source != null && type == source.runtimeType);
 
   ///
   /// Get a Koin instance
@@ -151,28 +173,37 @@ class Scope with ScopedComponentMixin {
   ///
   /// @return instance of type T
   ///
-  T getWithType<T>(Type type, Qualifier? qualifier, Parameter? parameter) {
+  T getWithType<T>(
+    Type type,
+    Qualifier? qualifier,
+    Parameter<Object?>? parameter,
+  ) {
     if (koin.logger.isAt(Level.debug)) {
       final result = Measure.measureDuration(() {
         return resolveInstance<T>(type, qualifier, parameter);
       });
-      koin.loggerObserver
-          .onResolve(type.toString(), result.duration.toString());
+      koin.loggerObserver.onResolve(
+        type.toString(),
+        result.duration.toString(),
+      );
       return result.result;
     } else {
       return resolveInstance<T>(type, qualifier, parameter);
     }
   }
 
-  T resolveInstance<T>(Type type, Qualifier? qualifier, Parameter? parameter) {
+  T resolveInstance<T>(
+    Type type,
+    Qualifier? qualifier,
+    Parameter<Object?>? parameter,
+  ) {
     if (_closed) {
       throw ClosedScopeException('Scope $id is closed');
     }
 
-    final indexKeyCurrent = indexKey(type, qualifier);
+    final key = DefinitionKey(type, qualifier);
 
-    final instance =
-        _instanceRegistry.resolveInstance<T>(indexKeyCurrent, parameter);
+    final instance = _instanceRegistry.resolveInstance<T>(key, parameter);
 
     if (instance != null) return instance;
     final inOtherScope = findInOtherScope<T>(type, qualifier, parameter);
@@ -183,8 +214,10 @@ class Scope with ScopedComponentMixin {
     if (fromSource == null) {
       final qualifierString =
           qualifier != null ? " & qualifier:'$qualifier'" : '';
-      throw NoBeanDefFoundException("""
-No definition found for class:'$type'$qualifierString. Check your definitions!""");
+      throw NoBeanDefFoundException(
+        """
+No definition found for class:'$type'$qualifierString. Check your definitions!""",
+      );
     }
     return fromSource;
   }
@@ -198,11 +231,17 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   }
 
   T? findInOtherScope<T>(
-      Type type, Qualifier? qualifier, Parameter? parameter) {
-    final scope = _linkedScope.firstOrNull((scope) =>
-        scope.getWithTypeOrNull<T>(type, qualifier, parameter) != null);
+    Type type,
+    Qualifier? qualifier,
+    Parameter<Object?>? parameter,
+  ) {
+    // Look the definition up first and create the instance once, in the
+    // scope that owns it.
+    final scope = _linkedScope.firstWhereOrNull(
+      (scope) => scope.canResolve(type, qualifier),
+    );
 
-    return scope?.getWithType(type, qualifier, parameter);
+    return scope?.getWithType<T>(type, qualifier, parameter);
   }
 
   void createEagerInstances() {
@@ -221,13 +260,18 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   /// [override] Allows to override a previous declaration of the same type
   /// (default to false).
   ///
-  void declare<T>(T instance,
-      {Qualifier? qualifier,
-      required List<Type> secondaryTypes,
-      bool override = false}) {
+  void declare<T>(
+    T instance, {
+    Qualifier? qualifier,
+    required List<Type> secondaryTypes,
+    bool override = false,
+  }) {
     var definition = scopeDefinition.saveNewDefinition(
-        instance, qualifier, secondaryTypes,
-        override: override);
+      instance,
+      qualifier,
+      secondaryTypes,
+      override: override,
+    );
     _instanceRegistry.saveDefinition(definition, override: true);
   }
 
@@ -265,7 +309,7 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   List<T> getAllWithType<T>(Type type) => _instanceRegistry.getAllByType(type);
 
   /// Returns all InstanceFactory's scope.
-  KtList<InstanceFactory> getAllInstanceFactory<T>() {
+  List<InstanceFactory<Object?>> getAllInstanceFactory<T>() {
     return _instanceRegistry.getAllFactoryAsList();
   }
 
@@ -275,8 +319,9 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   ///
   ///@return instance of type S
   ///
+  @override
   S bind<S, T>([Qualifier? qualifier]) {
-    return bindWithType(T, S, emptyParameter());
+    return bindWithType<S>(T, S, emptyParameter(), qualifier: qualifier);
   }
 
   ///
@@ -285,10 +330,19 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
   ///
   /// @return instance of type S
   ///
+  /// When [qualifier] is given, only a definition with that qualifier matches.
   S bindWithType<S>(
-      Type primaryType, Type secondaryType, Parameter? parameter) {
-    var definition =
-        _instanceRegistry.bind(primaryType, secondaryType, parameter);
+    Type primaryType,
+    Type secondaryType,
+    Parameter<Object?>? parameter, {
+    Qualifier? qualifier,
+  }) {
+    final definition = _instanceRegistry.bind<S?>(
+      primaryType,
+      secondaryType,
+      parameter,
+      qualifier: qualifier,
+    );
 
     if (definition == null) {
       throw NoBeanDefFoundException("""
@@ -309,12 +363,12 @@ No definition found for class:'$type'$qualifierString. Check your definitions!""
 
   void clear() {
     _closed = true;
-    koin.logger.isAtInfo("closing scope:'$id'", Level.debug);
+    if (koin.logger.isAt(Level.debug)) koin.logger.info("closing scope:'$id'");
 
     // call on close from callbacks
-    callbacks.forEach((callback) {
+    for (var callback in callbacks) {
       callback.onScopeClose();
-    });
+    }
     callbacks.clear();
 
     _instanceRegistry.close();

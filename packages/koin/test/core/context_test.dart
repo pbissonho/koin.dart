@@ -1,20 +1,23 @@
 import 'package:koin/internals.dart';
 import 'package:koin/koin.dart';
-import 'package:koin/src/internal/exceptions.dart';
 
 import 'package:test/test.dart';
 
 void main() {
   group('with context', () {
     test('shoud not get the context', () {
-      expect(KoinContextHandler.get,
-          throwsA((error) => error is IllegalStateException));
+      expect(
+        KoinContextHandler.get,
+        throwsA((error) => error is IllegalStateException),
+      );
     });
 
     test('shoud not get the koin from context', () {
       KoinContextHandler.register(GlobalContext());
-      expect(KoinContextHandler.get,
-          throwsA((error) => error is IllegalStateException));
+      expect(
+        KoinContextHandler.get,
+        throwsA((error) => error is IllegalStateException),
+      );
 
       KoinContextHandler.stop();
     });

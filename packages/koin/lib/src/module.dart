@@ -39,7 +39,10 @@ class Module {
   /// Declare a group a scoped definition with a given scope qualifier
   /// @param qualifier
   ///
-  void scopeWithType(Qualifier qualifier, Function(ScopeDSL dsl) scopeCreate) {
+  void scopeWithType(
+    Qualifier qualifier,
+    void Function(ScopeDSL dsl) scopeCreate,
+  ) {
     var scopeDefinition = ScopeDefinition(qualifier, isRoot: false);
     var scopeCreated = ScopeDSL(scopeDefinition);
     scopeCreate(scopeCreated);
@@ -88,10 +91,11 @@ class Module {
     scopeDefinitions.add(scopeDefinition);
 
     var beanDefinition = Definitions.saveSingle<T>(
-        qualifier,
-        ProviderCreateDefinition<T>(create),
-        scopeDefinition,
-        Options(isCreatedAtStart: createdAtStart, override: override));
+      qualifier,
+      ProviderCreateDefinition<T>(create),
+      scopeDefinition,
+      Options(isCreatedAtStart: createdAtStart, override: override),
+    );
     return beanDefinition;
   }
 
@@ -105,10 +109,11 @@ class Module {
     bool override = false,
   }) {
     return Definitions.saveSingle<T>(
-        qualifier,
-        ProviderCreateDefinition(create),
-        rootScope,
-        makeOptions(override: override, createdAtStart: createdAtStart));
+      qualifier,
+      ProviderCreateDefinition(create),
+      rootScope,
+      makeOptions(override: override, createdAtStart: createdAtStart),
+    );
   }
 
   ///
@@ -121,16 +126,18 @@ class Module {
     bool override = false,
   }) {
     return Definitions.saveSingle<T>(
-        qualifier,
-        ProviderCreateParamDefinition<T, A>(create),
-        rootScope,
-        makeOptions(override: override, createdAtStart: createdAtStart));
+      qualifier,
+      ProviderCreateParamDefinition<T, A>(create),
+      rootScope,
+      makeOptions(override: override, createdAtStart: createdAtStart),
+    );
   }
 
   Options makeOptions({bool override = false, bool createdAtStart = false}) {
     return Options(
-        isCreatedAtStart: createAtStart || createdAtStart,
-        override: this.override || override);
+      isCreatedAtStart: createAtStart || createdAtStart,
+      override: this.override || override,
+    );
   }
 
   ///
@@ -139,14 +146,16 @@ class Module {
   ProviderDefinition<T> factory<T>(
     ProviderCreate<T> create, {
     Qualifier? qualifier,
+    @Deprecated('Has no effect: factories are never created at start.')
     bool createdAtStart = false,
     bool override = false,
   }) {
     return Definitions.saveFactory<T>(
-        qualifier,
-        ProviderCreateDefinition<T>(create),
-        rootScope,
-        makeOptions(override: override));
+      qualifier,
+      ProviderCreateDefinition<T>(create),
+      rootScope,
+      makeOptions(override: override),
+    );
   }
 
   ///
@@ -155,14 +164,16 @@ class Module {
   ProviderDefinition<T> factoryWithParam<T, A>(
     ProviderCreateParam<T, A> create, {
     Qualifier? qualifier,
+    @Deprecated('Has no effect: factories are never created at start.')
     bool createdAtStart = false,
     bool override = false,
   }) {
     return Definitions.saveFactory<T>(
-        qualifier,
-        ProviderCreateParamDefinition<T, A>(create),
-        rootScope,
-        makeOptions(override: override));
+      qualifier,
+      ProviderCreateParamDefinition<T, A>(create),
+      rootScope,
+      makeOptions(override: override),
+    );
   }
 
   List<Module> operator +(Module other) {
@@ -177,10 +188,7 @@ class Module {
 ///
 /// @author Arnaud Giuliani
 ///
-Module module({
-  bool createdAtStart = false,
-  bool override = false,
-}) {
+Module module({bool createdAtStart = false, bool override = false}) {
   var module = Module(createdAtStart, override);
   return module;
 }

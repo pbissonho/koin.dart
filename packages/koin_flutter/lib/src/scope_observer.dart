@@ -19,11 +19,9 @@ class ScopeWidgetObersever {
 }
 
 class ScopeWidgetContext {
-  ScopeWidgetContext(
-    this.widgetScopeSource,
-    this.scope,
-  );
+  ScopeWidgetContext(this.widgetScopeSource, this.scope);
 
-  final Widget widgetScopeSource;
+  /// Widget the scope belongs to; null for the root scope.
+  final Widget? widgetScopeSource;
   Scope scope;
 }

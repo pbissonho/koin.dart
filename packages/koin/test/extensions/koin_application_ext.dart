@@ -1,8 +1,7 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/definition/provider_definition.dart';
 import 'package:koin/src/instance/instance_factory.dart';
 import 'package:test/test.dart';
-import 'package:kt_dart/kt.dart';
+import 'package:collection/collection.dart';
 import 'package:koin/internals.dart';
 
 extension KoinApplicationEx<T> on KoinApplication {
@@ -10,26 +9,28 @@ extension KoinApplicationEx<T> on KoinApplication {
     expect(koin.scopeRegistry.size(), count);
   }
 
-  ProviderDefinition? getBeanDefinition(Type type) {
+  ProviderDefinition<Object?>? getBeanDefinition(Type type) {
     return koin.scopeRegistry.rootScope.scopeDefinition.definitions
-        .firstOrNull((it) => it.primaryType == type);
+        .firstWhereOrNull((it) => it.primaryType == type);
   }
 
-  InstanceFactory? getInstanceFactory(Type type) {
+  InstanceFactory<Object?>? getInstanceFactory(Type type) {
     return koin.scopeRegistry.rootScope
         .getAllInstanceFactory()
-        .firstOrNull((it) => it.beanDefinition.primaryType == type);
+        .firstWhereOrNull((it) => it.beanDefinition.primaryType == type);
   }
 }
 
 extension ScopeEx<T> on Scope {
-  ProviderDefinition? getBeanDefinition(Type type) {
-    return scopeDefinition.definitions
-        .firstOrNull((it) => it.primaryType == type);
+  ProviderDefinition<Object?>? getBeanDefinition(Type type) {
+    return scopeDefinition.definitions.firstWhereOrNull(
+      (it) => it.primaryType == type,
+    );
   }
 
-  InstanceFactory? getInstanceFactory(Type type) {
-    return getAllInstanceFactory()
-        .firstOrNull((it) => it.beanDefinition.primaryType == type);
+  InstanceFactory<Object?>? getInstanceFactory(Type type) {
+    return getAllInstanceFactory().firstWhereOrNull(
+      (it) => it.beanDefinition.primaryType == type,
+    );
   }
 }

@@ -29,19 +29,21 @@ class Measure {
   ///
   /// Measure code execution and get result
   ///
-  static _Pair measureDuration(Object? Function() function) {
+  static MeasureResult<T> measureDuration<T>(T Function() function) {
     var start = Stopwatch()..start();
     var result = function();
     var duration = start.elapsed.inMilliseconds.toDouble();
-    return _Pair(duration, result);
+    return MeasureResult(duration, result);
   }
 }
 
-class _Pair<T> {
+/// The result of [Measure.measureDuration]: the value returned by the
+/// measured function and how long it took, in milliseconds.
+class MeasureResult<T> {
   final double duration;
   final T result;
 
-  _Pair(this.duration, this.result);
+  MeasureResult(this.duration, this.result);
 
   @override
   String toString() => 'Duration: ${duration}ms - Result: $result';

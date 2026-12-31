@@ -1,0 +1,13 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # flutter/material.dart is deprecated in recent Flutter versions, but its
+    # replacement needs a newer SDK than the lowest one supported here.
+    deprecated_member_use: ignore

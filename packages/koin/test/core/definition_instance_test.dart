@@ -1,5 +1,4 @@
-
-void main(){}
+void main() {}
 
 /*
 import 'package:koin/src/core/definition/bean_definition.dart';

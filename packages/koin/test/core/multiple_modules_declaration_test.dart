@@ -9,7 +9,7 @@ void main() {
     var app = koinApplication((app) {
       app.modules([
         Module()..single((s) => ComponentA()),
-        Module()..single((s) => ComponentB(s.get()))
+        Module()..single((s) => ComponentB(s.get())),
       ]);
     });
 
@@ -20,7 +20,7 @@ void main() {
     var app = koinApplication((app) {
       app.modules([
         Module()..single((s) => ComponentA()),
-        Module()..single((s) => ComponentB(s.get()))
+        Module()..single((s) => ComponentB(s.get())),
       ]);
     });
 

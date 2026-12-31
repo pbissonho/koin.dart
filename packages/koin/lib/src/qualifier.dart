@@ -26,14 +26,6 @@ abstract class Qualifier {
 
   /// Help qualify a component
   Qualifier(this._value);
-
-  @override
-  int get hashCode => _value.hashCode;
-
-  @override
-  bool operator ==(Object other) {
-    return other is Qualifier && other.value == value;
-  }
 }
 
 /// Give a String qualifier
@@ -55,7 +47,14 @@ Qualifier qualifier<T>([String? name]) {
 /// String Qualifier
 class StringQualifier extends Qualifier {
   /// String Qualifier
-  StringQualifier(String value) : super(value);
+  StringQualifier(super.value);
+
+  @override
+  bool operator ==(Object other) =>
+      other is StringQualifier && other._value == _value;
+
+  @override
+  int get hashCode => Object.hash(StringQualifier, _value);
 
   @override
   String toString() {
@@ -69,6 +68,15 @@ class TypeQualifier<T> extends Qualifier {
 
   /// Type Qualifier
   TypeQualifier(this._type) : super('q:$_type');
+
+  // Compared by the type itself: two classes with the same name in different
+  // libraries are different qualifiers.
+  @override
+  bool operator ==(Object other) =>
+      other is TypeQualifier && other._type == _type;
+
+  @override
+  int get hashCode => Object.hash(TypeQualifier, _type);
 
   @override
   String toString() {

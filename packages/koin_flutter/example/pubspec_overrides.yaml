@@ -1,0 +1,4 @@
+# Use the packages in this repository instead of the published versions.
+dependency_overrides:
+  koin:
+    path: ../../koin

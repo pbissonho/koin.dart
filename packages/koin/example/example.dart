@@ -21,9 +21,10 @@ class RestPostRepository implements PostRepository {
 var postModule = Module()..single<PostRepository>((s) => RestPostRepository());
 
 void main() {
-  var koin = startKoin((app) {
-    app..module(postModule);
-  }).koin;
+  var koin =
+      startKoin((app) {
+        app.module(postModule);
+      }).koin;
 
   var postRepository = koin.get<PostRepository>();
 

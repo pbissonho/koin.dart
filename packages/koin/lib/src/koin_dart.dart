@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'definition/parameter.dart';
 import 'internal/exceptions.dart';
 
@@ -19,9 +20,9 @@ import 'koin_component.dart';
 /// limitations under the License.
 ///
 
+import 'instance/resolution_stack.dart';
 import 'logger.dart';
 import 'module.dart';
-import 'package:kt_dart/kt.dart';
 import 'observer/observer.dart';
 import 'scope/scope_definition.dart';
 import '../scope_instance.dart';
@@ -36,13 +37,21 @@ class Koin with ScopedComponentMixin {
   late final ScopeRegistry _scopeRegistry;
   late Logger logger;
   late LoggerObserver loggerObserver;
-  final KtHashSet<ScopeObserver> _scopeObserves =
-      KtHashSet<ScopeObserver>.empty();
-  final KtHashSet<Module> _modules = KtHashSet<Module>.empty();
 
+  /// Detects circular dependencies while instances are created.
+  @internal
+  final ResolutionStack resolutionStack = ResolutionStack();
+  final Set<ScopeObserver> _scopeObserves = <ScopeObserver>{};
+  final Set<Module> _modules = <Module>{};
+
+  /// Registers [scopeObserver] to be notified when scopes are created and
+  /// closed.
   void withScopeObserver(ScopeObserver scopeObserver) {
     _scopeObserves.add(scopeObserver);
   }
+
+  /// The observers registered with [withScopeObserver].
+  Iterable<ScopeObserver> get scopeObservers => _scopeObserves;
 
   ScopeRegistry get scopeRegistry => _scopeRegistry;
 
@@ -55,11 +64,8 @@ class Koin with ScopedComponentMixin {
   ///
   /// Get a Koin instance if available with return instance of type T or null.
   ///
-  T? getOrNull<T>([Qualifier? qualifier, Parameter? parameter]) {
-    return _scopeRegistry.rootScope.getOrNull<T>(
-      qualifier,
-      parameter,
-    );
+  T? getOrNull<T>([Qualifier? qualifier, Parameter<Object?>? parameter]) {
+    return _scopeRegistry.rootScope.getOrNull<T>(qualifier, parameter);
   }
 
   ///
@@ -69,16 +75,24 @@ class Koin with ScopedComponentMixin {
   ///
   /// @return instance of type [S]
   ///
-  S bindWithType<S>(Type secondaryType, Type primaryType,
-      [Parameter? parameter]) {
-    return _scopeRegistry.rootScope
-        .bindWithType(primaryType, secondaryType, parameter);
+  S bindWithType<S>(
+    Type secondaryType,
+    Type primaryType, [
+    Parameter<Object?>? parameter,
+  ]) {
+    return _scopeRegistry.rootScope.bindWithType(
+      primaryType,
+      secondaryType,
+      parameter,
+    );
   }
 
   @override
   S bindWithParam<S, K, P>(P param, {Qualifier? qualifier}) {
-    return _scopeRegistry.rootScope
-        .bindWithParam<S, K, P>(param, qualifier: qualifier);
+    return _scopeRegistry.rootScope.bindWithParam<S, K, P>(
+      param,
+      qualifier: qualifier,
+    );
   }
 
   ///
@@ -86,18 +100,18 @@ class Koin with ScopedComponentMixin {
   /// This result of declaring a single definition of type T, returning
   /// the given instance
   ///
-  void declare<T>(T instance,
-      {Qualifier? qualifier,
-      List<Type> secondaryTypes = const <Type>[],
-      bool override = false}) {
-    var firstType = T;
-    var types = List.of([firstType]);
-    types.addAll(secondaryTypes);
-
-    _scopeRegistry.rootScope.declare(instance,
-        qualifier: qualifier,
-        secondaryTypes: secondaryTypes,
-        override: override);
+  void declare<T>(
+    T instance, {
+    Qualifier? qualifier,
+    List<Type> secondaryTypes = const <Type>[],
+    bool override = false,
+  }) {
+    _scopeRegistry.rootScope.declare(
+      instance,
+      qualifier: qualifier,
+      secondaryTypes: secondaryTypes,
+      override: override,
+    );
   }
 
   ///
@@ -126,8 +140,11 @@ class Koin with ScopedComponentMixin {
   }
 
   // Returns whether or not there is a definition for [qualifier].
-  Scope createScopeWithQualifier(String scopeId, Qualifier qualifier,
-      [dynamic source]) {
+  Scope createScopeWithQualifier(
+    String scopeId,
+    Qualifier qualifier, [
+    dynamic source,
+  ]) {
     return _createScope(scopeId, qualifier, source);
   }
 
@@ -140,7 +157,9 @@ class Koin with ScopedComponentMixin {
   Scope createScopeT2<T>() => _createScope(T.scopeId, TypeQualifier(T), null);
 
   Scope _createScope(String scopeId, Qualifier qualifier, dynamic source) {
-    logger.isAtdebug('!- create scope - id:$scopeId q:$qualifier', Level.debug);
+    if (logger.isAt(Level.debug)) {
+      logger.debug('!- create scope - id:$scopeId q:$qualifier');
+    }
     return _scopeRegistry.createScope(scopeId, qualifier, source);
   }
 
@@ -197,15 +216,15 @@ class Koin with ScopedComponentMixin {
   /// Close all resources from context
   ///
   void close() {
-    _modules.forEach((m) {
+    for (var m in _modules) {
       m.isLoaded = false;
-    });
+    }
     _modules.clear();
     _scopeRegistry.close();
   }
 
   void loadModules(List<Module> modules) {
-    _modules.addAll(KtHashSet.from(modules));
+    _modules.addAll(modules);
     _scopeRegistry.loadModules(modules);
   }
 
@@ -225,7 +244,7 @@ class Koin with ScopedComponentMixin {
 
   void unloadModules(List<Module> modules) {
     _scopeRegistry.unloadModules(modules);
-    _modules.removeAll(KtHashSet.from(modules));
+    _modules.removeAll(modules);
   }
 
   void createRootScope() {

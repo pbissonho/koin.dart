@@ -12,13 +12,15 @@ void main() {
   late Koin koin;
   group('bloc extension', () {
     setUp(() {
-      koin = startKoin((app) {
-        app.module(testModule1);
-      }).koin;
+      koin =
+          startKoin((app) {
+            app.module(testModule1);
+          }).koin;
     });
 
-    testWidgets("the bloc instance is disposed when the stop koin",
-        (tester) async {
+    testWidgets("the bloc instance is disposed when the stop koin", (
+      tester,
+    ) async {
       var bloc = koin.get<Bloc>();
       expect(bloc, isNotNull);
 
@@ -27,8 +29,9 @@ void main() {
       expect(bloc.isDisposed, true);
     });
 
-    testWidgets("the bloc instance is disposed when the scope is closed koin",
-        (tester) async {
+    testWidgets("the bloc instance is disposed when the scope is closed koin", (
+      tester,
+    ) async {
       var scope = koin.createScope<ScopeWidget>('myScope');
       var bloc = scope.get<Bloc>();
       expect(bloc, isNotNull);
@@ -67,117 +70,119 @@ void main() {
     final gestureFinder = find.byType(GestureDetector);
 
     testWidgets(
-        '''the scope should not be created - when scope() or currentScope()
-         is not called''', (tester) async {
-      loadKoinModule(testModule1);
+      '''the scope should not be created - when scope() or currentScope()
+         is not called''',
+      (tester) async {
+        loadKoinModule(testModule1);
 
-      final scopeWidget = WidgetNotUseScope();
-      await tester.pumpWidget(MaterialApp(
-        home: scopeWidget,
-      ));
+        final scopeWidget = WidgetNotUseScope();
+        await tester.pumpWidget(MaterialApp(home: scopeWidget));
 
-      expect(fisrtPageFinder, findsOneWidget);
+        expect(fisrtPageFinder, findsOneWidget);
 
-      var scope = KoinContextHandler.get().getScopeOrNull(scopeWidget.scopeId);
-      await tester.pumpAndSettle();
-      expect(scope, null);
-    });
+        var scope = KoinContextHandler.get().getScopeOrNull(
+          scopeWidget.scopeId,
+        );
+        await tester.pumpAndSettle();
+        expect(scope, null);
+      },
+    );
 
     testWidgets(
-        '''shoud not create a scope for the StatefulWidget - when the scope() or currentScope() not is called at least once''',
-        (tester) async {
-      loadKoinModule(testModule1);
-      final scopeWidget = ScopeWidget();
-      await tester.pumpWidget(MaterialApp(
-        home: scopeWidget,
-      ));
+      '''shoud not create a scope for the StatefulWidget - when the scope() or currentScope() not is called at least once''',
+      (tester) async {
+        loadKoinModule(testModule1);
+        final scopeWidget = ScopeWidget();
+        await tester.pumpWidget(MaterialApp(home: scopeWidget));
 
-      expect(fisrtPageFinder, findsOneWidget);
+        expect(fisrtPageFinder, findsOneWidget);
 
-      var scope = KoinContextHandler.get().getScopeOrNull(scopeWidget.scopeId);
-      expect(scope, isNotNull);
-    });
+        var scope = KoinContextHandler.get().getScopeOrNull(
+          scopeWidget.scopeId,
+        );
+        expect(scope, isNotNull);
+      },
+    );
 
     group('shoud close scope ', () {
       testWidgets(
-          '''when the StatefulWidget is removed from tree - scope started by currentScope() method''',
-          (tester) async {
-        // Create the widget by telling the tester to build it.
-        loadKoinModule(testModule1);
-        final scopeWidget = ScopeWidget();
-        await tester.pumpWidget(MaterialApp(
-          home: scopeWidget,
-        ));
+        '''when the StatefulWidget is removed from tree - scope started by currentScope() method''',
+        (tester) async {
+          // Create the widget by telling the tester to build it.
+          loadKoinModule(testModule1);
+          final scopeWidget = ScopeWidget();
+          await tester.pumpWidget(MaterialApp(home: scopeWidget));
 
-        expect(fisrtPageFinder, findsOneWidget);
+          expect(fisrtPageFinder, findsOneWidget);
 
-        var scope = KoinContextHandler.get().getScope(scopeWidget.scopeId);
+          var scope = KoinContextHandler.get().getScope(scopeWidget.scopeId);
 
-        var bloc = scope.get<Bloc>();
+          var bloc = scope.get<Bloc>();
 
-        expect(bloc.isDisposed, false);
+          expect(bloc.isDisposed, false);
 
-        await tester.tap(gestureFinder);
-        await tester.pumpAndSettle();
+          await tester.tap(gestureFinder);
+          await tester.pumpAndSettle();
 
-        expect(bloc.isDisposed, true);
+          expect(bloc.isDisposed, true);
 
-        expect(secondPageFinder, findsOneWidget);
-      });
+          expect(secondPageFinder, findsOneWidget);
+        },
+      );
 
       testWidgets(
-          '''when the StatefulWidget is removed from tree - scope started by scope()
-           method''', (tester) async {
-        // Create the widget by telling the tester to build it.
-        loadKoinModule(testModule2);
+        '''when the StatefulWidget is removed from tree - scope started by scope()
+           method''',
+        (tester) async {
+          // Create the widget by telling the tester to build it.
+          loadKoinModule(testModule2);
 
-        final scopeWidget = UseScopeWidget();
-        await tester.pumpWidget(MaterialApp(
-          home: scopeWidget,
-        ));
+          final scopeWidget = UseScopeWidget();
+          await tester.pumpWidget(MaterialApp(home: scopeWidget));
 
-        expect(fisrtPageFinder, findsOneWidget);
+          expect(fisrtPageFinder, findsOneWidget);
 
-        var scope = KoinContextHandler.get().getScope(scopeWidget.scopeId);
+          var scope = KoinContextHandler.get().getScope(scopeWidget.scopeId);
 
-        var bloc = scope.get<Bloc>();
+          var bloc = scope.get<Bloc>();
 
-        expect(bloc.isDisposed, false);
+          expect(bloc.isDisposed, false);
 
-        await tester.tap(gestureFinder);
-        await tester.pumpAndSettle();
+          await tester.tap(gestureFinder);
+          await tester.pumpAndSettle();
 
-        expect(bloc.isDisposed, true);
+          expect(bloc.isDisposed, true);
 
-        expect(secondPageFinder, findsOneWidget);
-      });
+          expect(secondPageFinder, findsOneWidget);
+        },
+      );
     });
 
     testWidgets(
-        '''When the StatefulWidget is removed from tree - scope started by currentScope()
-         extension''', (tester) async {
-      // Create the widget by telling the tester to build it.
-      loadKoinModule(testModule3);
+      '''When the StatefulWidget is removed from tree - scope started by currentScope()
+         extension''',
+      (tester) async {
+        // Create the widget by telling the tester to build it.
+        loadKoinModule(testModule3);
 
-      final scopeWidget = UseScopeExtensionWidget();
-      await tester.pumpWidget(MaterialApp(
-        home: scopeWidget,
-      ));
+        final scopeWidget = UseScopeExtensionWidget();
+        await tester.pumpWidget(MaterialApp(home: scopeWidget));
 
-      expect(fisrtPageFinder, findsOneWidget);
+        expect(fisrtPageFinder, findsOneWidget);
 
-      var scope = KoinContextHandler.get().getScope(scopeWidget.scopeId);
+        var scope = KoinContextHandler.get().getScope(scopeWidget.scopeId);
 
-      var bloc = scope.get<Bloc>();
+        var bloc = scope.get<Bloc>();
 
-      expect(bloc.isDisposed, false);
+        expect(bloc.isDisposed, false);
 
-      await tester.tap(gestureFinder);
-      await tester.pumpAndSettle();
+        await tester.tap(gestureFinder);
+        await tester.pumpAndSettle();
 
-      expect(bloc.isDisposed, true);
+        expect(bloc.isDisposed, true);
 
-      expect(secondPageFinder, findsOneWidget);
-    });
+        expect(secondPageFinder, findsOneWidget);
+      },
+    );
   });
 }

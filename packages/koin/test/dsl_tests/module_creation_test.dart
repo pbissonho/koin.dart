@@ -31,7 +31,9 @@ void main() {
   test('create a complex single DI module', () {
     final app = koinApplication((app) {
       app.modules([
-        module()..single((s) => Simple())..single((s) => ComponentB(s.get()))
+        module()
+          ..single((s) => Simple())
+          ..single((s) => ComponentB(s.get())),
       ]);
     });
 
@@ -44,7 +46,7 @@ void main() {
         module()
           ..single((s) => Simple())
           ..single((s) => ComponentB(s.get()))
-          ..factory((s) => ComponentC(s.get()))
+          ..factory((s) => ComponentC(s.get())),
       ]);
     });
 
@@ -55,7 +57,7 @@ void main() {
     final app = koinApplication((app) {
       app.modules([
         module()..single((s) => Simple()),
-        module()..single((s) => ComponentB(s.get()))
+        module()..single((s) => ComponentB(s.get())),
       ]);
     });
 
@@ -66,13 +68,13 @@ void main() {
     koinApplication((app) {
       app.modules([
         module()..single((s) => Simple()),
-        module()..single((s) => ComponentB(s.get()))
+        module()..single((s) => ComponentB(s.get())),
       ]);
     });
     koinApplication((app) {
       app.modules([
         module()..single((s) => Simple()),
-        module()..single((s) => ComponentB(s.get()))
+        module()..single((s) => ComponentB(s.get())),
       ]);
     });
   });

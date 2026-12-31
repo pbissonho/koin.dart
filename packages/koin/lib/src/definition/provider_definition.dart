@@ -23,8 +23,10 @@ class Callback<T> {
   final void Function(T value) callback;
   final void Function() callbackForUninitializedValue;
 
-  const Callback(
-      {required this.callbackForUninitializedValue, required this.callback});
+  const Callback({
+    required this.callbackForUninitializedValue,
+    required this.callback,
+  });
   void runCallback(T value) {
     callback(value);
   }
@@ -34,10 +36,7 @@ class Callback<T> {
   }
 }
 
-enum Kind {
-  single,
-  factory,
-}
+enum Kind { single, factory }
 
 class Options {
   final bool isCreatedAtStart;
@@ -59,27 +58,32 @@ class ProviderDefinition<T> {
   final Options options;
   late final Callback<T> onDispose;
 
-  ProviderDefinition(
-      {required this.scopeDefinition,
-      required this.primaryType,
-      required this.qualifier,
-      required this.definition,
-      required this.kind,
-      this.options = const Options(),
-      Callback<T>? onDispose,
-      this.secondaryTypes = const <Type>[]}) {
+  ProviderDefinition({
+    required this.scopeDefinition,
+    required this.primaryType,
+    required this.qualifier,
+    required this.definition,
+    required this.kind,
+    this.options = const Options(),
+    Callback<T>? onDispose,
+    this.secondaryTypes = const <Type>[],
+  }) {
     if (onDispose == null) {
       this.onDispose = Callback<T>(
-          callbackForUninitializedValue: () {}, callback: (value) {});
+        callbackForUninitializedValue: () {},
+        callback: (value) {},
+      );
     } else {
       this.onDispose = onDispose;
     }
   }
 
-  ProviderDefinition<T> copy(
-      {List<Type>? secondaryTypes, Callback<T>? onDispose}) {
-    var newSecondaryTypes;
-    var onDisposeCopy;
+  ProviderDefinition<T> copy({
+    List<Type>? secondaryTypes,
+    Callback<T>? onDispose,
+  }) {
+    List<Type> newSecondaryTypes;
+    Callback<T> onDisposeCopy;
 
     if (secondaryTypes == null) {
       newSecondaryTypes = this.secondaryTypes;
@@ -94,14 +98,15 @@ class ProviderDefinition<T> {
     }
 
     return ProviderDefinition<T>(
-        scopeDefinition: scopeDefinition,
-        primaryType: primaryType,
-        qualifier: qualifier,
-        definition: definition,
-        kind: kind,
-        options: options,
-        secondaryTypes: newSecondaryTypes,
-        onDispose: onDisposeCopy);
+      scopeDefinition: scopeDefinition,
+      primaryType: primaryType,
+      qualifier: qualifier,
+      definition: definition,
+      kind: kind,
+      options: options,
+      secondaryTypes: newSecondaryTypes,
+      onDispose: onDisposeCopy,
+    );
   }
 
   @override
@@ -113,7 +118,7 @@ class ProviderDefinition<T> {
     final defScope =
         scopeDefinition.isRoot ? '' : 'scope:${scopeDefinition.qualifier}';
 
-    late final defOtherTypes;
+    late final String defOtherTypes;
 
     if (secondaryTypes.isNotEmpty) {
       final typesAsString =
@@ -143,7 +148,7 @@ class ProviderDefinition<T> {
   ///
   /// Definition Binding
   ///
-  ProviderDefinition bind<S>() {
+  ProviderDefinition<Object?> bind<S>() {
     final newTypes = List<Type>.from([S]);
     newTypes.addAll(secondaryTypes);
 
@@ -156,10 +161,8 @@ class ProviderDefinition<T> {
   ///
   /// Definition Bindings
   ///
-  ProviderDefinition binds(List<Type> types) {
-    types.addAll(secondaryTypes);
-
-    final copyT = copy(secondaryTypes: types);
+  ProviderDefinition<Object?> binds(List<Type> types) {
+    final copyT = copy(secondaryTypes: [...types, ...secondaryTypes]);
     scopeDefinition.remove(this);
     scopeDefinition.save(copyT);
     return copyT;
@@ -167,12 +170,16 @@ class ProviderDefinition<T> {
 
   ///
   /// OnCloseCallback is called when definition is closed.
-  ProviderDefinition<T> onClose(void Function(T value) onDispose,
-      {required void Function() onDisposeUnitialized}) {
+  ProviderDefinition<T> onClose(
+    void Function(T value) onDispose, {
+    required void Function() onDisposeUnitialized,
+  }) {
     final scopeDefinitionCopy = copy(
-        onDispose: Callback(
-            callback: onDispose,
-            callbackForUninitializedValue: onDisposeUnitialized));
+      onDispose: Callback(
+        callback: onDispose,
+        callbackForUninitializedValue: onDisposeUnitialized,
+      ),
+    );
     scopeDefinition.remove(this);
     scopeDefinition.save(scopeDefinitionCopy);
     return scopeDefinitionCopy;
@@ -184,20 +191,9 @@ class ProviderDefinition<T> {
 
   @override
   bool operator ==(other) {
-    return other is ProviderDefinition &&
+    return other is ProviderDefinition<Object?> &&
         other.primaryType == primaryType &&
         other.qualifier == qualifier &&
         other.scopeDefinition == scopeDefinition;
-  }
-}
-
-///
-/// Converte the 'type' and 'qualifier'
-///
-String indexKey(Type type, Qualifier? qualifier) {
-  if (qualifier?.value != null) {
-    return '${type.toString()}::${qualifier?.value}';
-  } else {
-    return type.toString();
   }
 }

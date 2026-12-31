@@ -33,7 +33,7 @@ mixin KoinComponentMixin {
   }
 
   T getWithParam<T, P>(P param, {Qualifier? qualifier}) {
-    return getKoin().getWithParam<T, P>(param);
+    return getKoin().getWithParam<T, P>(param, qualifier: qualifier);
   }
 
   ///
@@ -41,7 +41,7 @@ mixin KoinComponentMixin {
   /// @param parameters
   ///
   S bind<S, P>([Qualifier? qualifier]) {
-    return getKoin().bind<S, P>();
+    return getKoin().bind<S, P>(qualifier);
   }
 
   ///

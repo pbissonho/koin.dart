@@ -6,11 +6,13 @@ import 'package:test/test.dart';
 import '../components.dart';
 
 void main() {
-  test('description', () {
+  test('unknown definition', () {
     var app = koinApplication((app) {});
 
-    expect(() => app.koin.get<ComponentA>(),
-        throwsA((value) => value is NoBeanDefFoundException));
+    expect(
+      () => app.koin.get<ComponentA>(),
+      throwsA(isA<NoBeanDefFoundException>()),
+    );
   });
 
   test('unknown linked dependency', () {
@@ -18,17 +20,10 @@ void main() {
       app.module(module()..single((s) => ComponentB(s.get())));
     });
 
-    expect(() => app.koin.get<ComponentB>(),
-        throwsA((value) => value is InstanceCreationException));
-  });
-
-  test('unknown linked dependency', () {
-    var app = koinApplication((app) {
-      app.module(module()..single((s) => ComponentB(s.get())));
-    });
-
-    expect(() => app.koin.get<ComponentB>(),
-        throwsA((value) => value is InstanceCreationException));
+    expect(
+      () => app.koin.get<ComponentB>(),
+      throwsA(isA<InstanceCreationException>()),
+    );
   });
 
   test('error while creating instance', () {
@@ -36,23 +31,26 @@ void main() {
       app.module(module()..single((s) => Boom()));
     });
 
-    expect(() => app.koin.get<Boom>(),
-        throwsA((value) => value is InstanceCreationException));
+    expect(
+      () => app.koin.get<Boom>(),
+      throwsA(isA<InstanceCreationException>()),
+    );
   });
 
-  // TODO
-  // Analyze a way to treat
-  /*
   test('cycle error', () {
     var app = koinApplication((app) {
-      app.module(module()
-        ..single((s) => CycleA(s.get()))
-        ..single((s) => CycleB(s.get())));
+      app.module(
+        module()
+          ..single((s) => CycleA(s.get()))
+          ..single((s) => CycleB(s.get())),
+      );
     });
 
-    expect(() => app.koin.get<CycleA>(),
-        throwsA((value) => value is StackOverflowError));
-  });*/
+    expect(
+      () => app.koin.get<CycleA>(),
+      throwsA(isA<CircularDependencyException>()),
+    );
+  });
 }
 
 class Boom {

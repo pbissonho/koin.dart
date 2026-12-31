@@ -1,7 +1,5 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/internal/exceptions.dart';
 import 'package:test/test.dart';
-import 'package:koin/internals.dart';
 import '../components.dart';
 
 class ScopeClass {}
@@ -11,10 +9,11 @@ void main() {
   Koin? koin;
 
   setUp(() {
-    koin = koinApplication((app) {
-      app.module(Module()..scope<ScopeClass>((dsl) {}));
-      app.module(Module()..scopeWithType(scopeKey, (s) {}));
-    }).koin;
+    koin =
+        koinApplication((app) {
+          app.module(Module()..scope<ScopeClass>((dsl) {}));
+          app.module(Module()..scopeWithType(scopeKey, (s) {}));
+        }).koin;
   });
 
   tearDown(() {
@@ -50,8 +49,10 @@ void main() {
   test("can't find a non created scope instance", () {
     var scopeId = 'myScope';
 
-    expect(() => koin?.getScope(scopeId),
-        throwsA(isA<ScopeNotCreatedException>()));
+    expect(
+      () => koin?.getScope(scopeId),
+      throwsA(isA<ScopeNotCreatedException>()),
+    );
   });
 
   test('create a scope instance', () {
@@ -64,8 +65,10 @@ void main() {
   test("can't find a non created scope instance", () {
     var scopeId = 'myScope';
 
-    expect(() => koin?.createScopeWithQualifier(scopeId, named('Test')),
-        throwsA(isA<NoScopeDefFoundException>()));
+    expect(
+      () => koin?.createScopeWithQualifier(scopeId, named('Test')),
+      throwsA(isA<NoScopeDefFoundException>()),
+    );
   });
 
   test('create scope instance with scope def', () {
@@ -77,16 +80,20 @@ void main() {
   test("can't create a new scope if not closed", () {
     koin?.createScopeWithQualifier('myScope1', scopeKey);
 
-    expect(() => koin?.createScopeWithQualifier('myScope1', scopeKey),
-        throwsA(isA<ScopeAlreadyCreatedException>()));
+    expect(
+      () => koin?.createScopeWithQualifier('myScope1', scopeKey),
+      throwsA(isA<ScopeAlreadyCreatedException>()),
+    );
   });
 
   test("can't get a closed scope", () {
     var scope = koin?.createScopeWithQualifier('myScope', scopeKey);
     scope?.close();
 
-    expect(() => koin?.getScope('myScope'),
-        throwsA(isA<ScopeNotCreatedException>()));
+    expect(
+      () => koin?.getScope('myScope'),
+      throwsA(isA<ScopeNotCreatedException>()),
+    );
   });
 
   test('shoud create the scope', () {
@@ -118,7 +125,9 @@ void main() {
     scope?.close();
 
     expect(
-        () => scope?.get<ComponentA>(), throwsA(isA<ClosedScopeException>()));
+      () => scope?.get<ComponentA>(),
+      throwsA(isA<ClosedScopeException>()),
+    );
   });
 
   test('find a scope by id', () {
@@ -133,9 +142,11 @@ void main() {
     var scope1 = koin?.createScopeWithQualifier(scopeId, scopeKey);
     var closed = false;
 
-    scope1?.registerCallback(ScopeCallbackTest(() {
-      closed = true;
-    }));
+    scope1?.registerCallback(
+      ScopeCallbackTest(() {
+        closed = true;
+      }),
+    );
 
     scope1?.close();
     expect(closed, true);

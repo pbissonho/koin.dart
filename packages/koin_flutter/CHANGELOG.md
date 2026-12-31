@@ -1,3 +1,13 @@
+## 0.11.0
+
+- BREAKING: requires Dart 3.7 and Flutter 3.29 or newer.
+- Fix: `bind` and `bindWithParam` ignored the `qualifier` in widgets.
+- `ScopeWidgetContext.widgetScopeSource` is nullable: the root scope has no
+  widget.
+- `ComponentWidgetExtension` no longer has an unused type parameter.
+- The library no longer imports Material, only `widgets.dart`.
+- `effective_dart` is no longer a dependency; lints come from
+  `package:flutter_lints`.
 
 ## 0.11.0-nullsafety.0 
 

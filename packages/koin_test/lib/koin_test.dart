@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-library koin_test;
+library;
 
 export 'src/check/check_modules.dart';
 export 'src/check/check_module_dsl.dart';
@@ -65,7 +65,7 @@ void koinTearDown() {
 ///
 /// Declare a module to be loaded in the global context of koin
 ///
-void declareModule(Function(Module module) moduleDeclaration) {
+void declareModule(void Function(Module module) moduleDeclaration) {
   var module = Module(false, true);
   moduleDeclaration(module);
   KoinContextHandler.get().loadModule(module);
@@ -83,8 +83,6 @@ T declare<T>(T instance, [Qualifier? qualifier]) {
 ///
 /// Get an instance from Koin in the test environment.
 ///
-T get<T>([
-  Qualifier? qualifier,
-]) {
+T get<T>([Qualifier? qualifier]) {
   return KoinContextHandler.get().get<T>(qualifier);
 }

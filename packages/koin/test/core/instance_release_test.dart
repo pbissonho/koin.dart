@@ -1,5 +1,4 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/context/context_functions.dart';
 import 'package:koin/src/context/context_handler.dart';
 import 'package:test/test.dart';
 
@@ -7,8 +6,8 @@ import '../components.dart';
 
 void main() {
   test('can resolve a single', () {
-    var moduleX = module()
-      ..singleWithParam<MySingle, int>((s, id) => MySingle(id));
+    var moduleX =
+        module()..singleWithParam<MySingle, int>((s, id) => MySingle(id));
 
     startKoin((app) {
       app.module(moduleX);

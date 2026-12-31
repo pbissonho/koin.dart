@@ -13,10 +13,12 @@ void main() {
     });
 
     // Create the widget by telling the tester to build it.
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(primarySwatch: Colors.blue),
-      home: HomePage(),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(primarySwatch: Colors.blue),
+        home: HomePage(),
+      ),
+    );
 
     // Create the Finders.
     final componentIdFinder = find.text('20');
@@ -35,10 +37,12 @@ void main() {
     });
 
     // Create the widget by telling the tester to build it.
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(primarySwatch: Colors.blue),
-      home: HomePageStateless(),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(primarySwatch: Colors.blue),
+        home: HomePageStateless(),
+      ),
+    );
 
     // Create the Finders.
     final componentIdFinder = find.text('20');
@@ -55,10 +59,12 @@ void main() {
     });
 
     // Create the widget by telling the tester to build it.
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(primarySwatch: Colors.blue),
-      home: HomePage3(),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(primarySwatch: Colors.blue),
+        home: HomePage3(),
+      ),
+    );
 
     // Create the Finders.
     final componentIdFinder = find.text('20');
@@ -72,17 +78,20 @@ void main() {
     expect(componentIdFactoryFinder, findsOneWidget);
   });
 
-  testWidgets('can get with StatefulWidget extension - withParam',
-      (tester) async {
+  testWidgets('can get with StatefulWidget extension - withParam', (
+    tester,
+  ) async {
     startKoin((app) {
       app.module(moduleWithParams);
     });
 
     // Create the widget by telling the tester to build it.
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(primarySwatch: Colors.blue),
-      home: HomePageWithParams(),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(primarySwatch: Colors.blue),
+        home: HomePageWithParams(),
+      ),
+    );
 
     // Create the Finders.
     final componentSingleIdFinder = find.text('1');

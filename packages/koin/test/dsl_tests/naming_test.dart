@@ -7,13 +7,16 @@ void main() {
   test('can resolve naming from root', () {
     var scopeName = named('MY_SCOPE');
 
-    var koin = koinApplication((app) {
-      app.module(module()
-        ..single((s) => MySingle(24), qualifier: named('24'))
-        ..scopeWithType(scopeName, (s) {
-          s.scoped((s) => MySingle(42));
-        }));
-    }).koin;
+    var koin =
+        koinApplication((app) {
+          app.module(
+            module()
+              ..single((s) => MySingle(24), qualifier: named('24'))
+              ..scopeWithType(scopeName, (s) {
+                s.scoped((s) => MySingle(42));
+              }),
+          );
+        }).koin;
 
     var scope = koin.createScopeWithQualifier('myScope', scopeName);
     expect(24, scope.get<MySingle>(named('24')).id);

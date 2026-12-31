@@ -1,0 +1,60 @@
+name: koin
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'packages/koin/**'
+      - '.github/workflows/koin.yml'
+  pull_request:
+    paths:
+      - 'packages/koin/**'
+      - '.github/workflows/koin.yml'
+
+defaults:
+  run:
+    working-directory: packages/koin
+
+jobs:
+  lint:
+    name: format and analyze
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - name: Install dependencies
+        run: dart pub get
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+  test:
+    name: test (Dart ${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Lowest supported SDK (pubspec lower bound) and the current stable.
+        sdk: ['3.7.0', stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ matrix.sdk }}
+      - name: Install dependencies
+        run: dart pub get
+      - name: Test
+        if: matrix.sdk != 'stable'
+        run: dart test
+      - name: Test with coverage
+        if: matrix.sdk == 'stable'
+        run: dart run coverage:test_with_coverage
+      - name: Upload coverage
+        if: matrix.sdk == 'stable'
+        uses: actions/upload-artifact@v4
+        with:
+          name: koin-coverage
+          path: packages/koin/coverage/lcov.info

@@ -43,17 +43,20 @@ class ServiceFake implements Service {
   }
 }
 
-var customModule = Module()
-  ..single<Service>(((s) => Service()))
-  ..factoryWithParam<ServiceC, ServiceParam>(
-      ((s, param) => ServiceC(param.name, param.lastName)));
+var customModule =
+    Module()
+      ..single<Service>(((s) => Service()))
+      ..factoryWithParam<ServiceC, ServiceParam>(
+        ((s, param) => ServiceC(param.name, param.lastName)),
+      );
 
-var moduleWithScope = Module()
-  ..scope((s) {
-    s.scoped<Service>(((s) => Service()));
-    s.factoryWithParam<ServiceC, ServiceParam>(
-        ((s, param) => ServiceC(param.name, param.lastName)));
-  });
+var moduleWithScope =
+    Module()..scope((s) {
+      s.scoped<Service>(((s) => Service()));
+      s.factoryWithParam<ServiceC, ServiceParam>(
+        ((s, param) => ServiceC(param.name, param.lastName)),
+      );
+    });
 
 var invalidModule = Module()..single<ServiceB>(((s) => ServiceB(s.get())));
 
@@ -68,32 +71,42 @@ void main() {
     app.module(invalidModule);
   });
 
-  var checkParameters = CheckParameters()
-    ..create<ServiceC, ServiceParam>(ServiceParam('Name', 'LastName'));
+  var checkParameters =
+      CheckParameters()
+        ..create<ServiceC, ServiceParam>(ServiceParam('Name', 'LastName'));
 
   testKoinDeclaration('SimpleTest', (app) {
     app.module(customModule);
   }, checkParameters: checkParameters);
 
-  testModule('MyModule', customModule,
-      checkParameters: checkParametersOf({
-        ServiceC: ServiceParam('Name', 'LastName'),
-      }));
+  testModule(
+    'MyModule',
+    customModule,
+    checkParameters: checkParametersOf({
+      ServiceC: ServiceParam('Name', 'LastName'),
+    }),
+  );
 
-  testModule('valid module', customModule,
-      checkParameters: checkParametersOf({
-        ServiceC: ServiceParam('Name', 'LastName'),
-      }));
+  testModule(
+    'valid module',
+    customModule,
+    checkParameters: checkParametersOf({
+      ServiceC: ServiceParam('Name', 'LastName'),
+    }),
+  );
 
-  testModule('valid module with scope', moduleWithScope,
-      checkParameters: checkParametersOf({
-        ServiceC: ServiceParam('Name', 'LastName'),
-      }));
+  testModule(
+    'valid module with scope',
+    moduleWithScope,
+    checkParameters: checkParametersOf({
+      ServiceC: ServiceParam('Name', 'LastName'),
+    }),
+  );
 
   test(('shoud be a valid module '), () {
-    appDeclaration.checkModules(checkParametersOf({
-      ServiceC: ServiceParam('Name', 'LastName'),
-    }));
+    appDeclaration.checkModules(
+      checkParametersOf({ServiceC: ServiceParam('Name', 'LastName')}),
+    );
   });
 
   test(('shoud be a invalid module '), () {
@@ -128,7 +141,8 @@ void main() {
       module
         ..single<Service>(((s) => Service()))
         ..factoryWithParam<ServiceC, ServiceParam>(
-            ((s, param) => ServiceC(param.name, param.lastName)));
+          ((s, param) => ServiceC(param.name, param.lastName)),
+        );
     });
 
     var serviceMock = ServiceFake();

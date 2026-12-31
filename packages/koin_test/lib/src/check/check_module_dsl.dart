@@ -36,8 +36,8 @@ class CheckedComponent {
 }
 
 class CheckParameters {
-  final Map<CheckedComponent, Parameter> creators =
-      HashMap<CheckedComponent, Parameter>();
+  final Map<CheckedComponent, Parameter<Object?>> creators =
+      HashMap<CheckedComponent, Parameter<Object?>>();
 
   void create<T, P>(P param, {Qualifier? qualifier}) {
     creators[CheckedComponent(qualifier, T)] = Parameter<P>(param);
@@ -50,7 +50,7 @@ class CheckParameters {
   }
 }
 
-typedef ParameterCreator = Parameter Function(Qualifier qualifier);
+typedef ParameterCreator = Parameter<Object?> Function(Qualifier qualifier);
 
 CheckParameters checkParametersOf(Map<Type, dynamic> creators) {
   var checkParameters = CheckParameters();

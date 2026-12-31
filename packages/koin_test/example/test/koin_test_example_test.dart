@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:koin/koin.dart';
 import 'package:koin_test/koin_test.dart';
 
@@ -38,10 +38,12 @@ class ServiceFake implements ServiceA {
   }
 }
 
-var customModule = Module()
-  ..single<ServiceA>(((s) => ServiceA()))
-  ..factoryWithParam<ComponentC, ComponentCParam>(
-      (s, param) => ComponentC(param.firstName, param.lastName));
+var customModule =
+    Module()
+      ..single<ServiceA>(((s) => ServiceA()))
+      ..factoryWithParam<ComponentC, ComponentCParam>(
+        (s, param) => ComponentC(param.firstName, param.lastName),
+      );
 
 // Since ServiceC has not been defined, koin will throw an exception when trying
 // to instantiate ServicoB.
@@ -51,10 +53,13 @@ void main() {
   // Configures the testing environment to automatically start and close Koin for each test.
   koinTest();
 
-  testModule('shoud be a valid module', customModule,
-      checkParameters: checkParametersOf({
-        ComponentC: ComponentCParam('Fisrt', 'Last'),
-      }));
+  testModule(
+    'shoud be a valid module',
+    customModule,
+    checkParameters: checkParametersOf({
+      ComponentC: ComponentCParam('Fisrt', 'Last'),
+    }),
+  );
 
   test('shoud be a invalid module', () {
     expect(() {
@@ -64,7 +69,7 @@ void main() {
     }, throwsException);
   });
 
-/*
+  /*
   test('shoud return mock instance', () {
     declareModule((module) {
       module.single<ServiceA>(((s) => ServiceA()));

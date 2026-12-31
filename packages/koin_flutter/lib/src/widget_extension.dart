@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:koin/koin.dart';
 import 'package:koin/internals.dart';
 
 import 'scope_observer.dart';
 
 /// Extension to provide `KoinComponent` methods for Flutter Widgets.
-extension ComponentWidgetExtension<T> on Diagnosticable {
+extension ComponentWidgetExtension on Diagnosticable {
   /// Get the associated Koin instance
   Koin getKoin() => KoinContextHandler.get();
 
@@ -68,12 +68,12 @@ extension ComponentWidgetExtension<T> on Diagnosticable {
 
   /// Get instance instance from Koin by Primary Type [P], as secondary type [S]
   S bind<S, P>([Qualifier? qualifier]) {
-    return getKoin().bind<S, P>();
+    return getKoin().bind<S, P>(qualifier);
   }
 
   /// Get instance instance from Koin by Primary Type [P], as secondary type [S]
   S bindWithParam<S, T, P>(P param, {Qualifier? qualifier}) {
-    return getKoin().bindWithParam<S, T, P>(param);
+    return getKoin().bindWithParam<S, T, P>(param, qualifier: qualifier);
   }
 }
 
@@ -144,11 +144,9 @@ mixin ScopeStateMixin<T extends StatefulWidget> on State<T> {
   Scope get currentScope {
     if (_scope != null && !_scope!.closed) return _scope!;
     _scope = widget.scope;
-    FlutterKoinScopeObserver.scopeWidgetObserver
-        .onCreateScope(ScopeWidgetContext(
-      widget,
-      _scope!,
-    ));
+    FlutterKoinScopeObserver.scopeWidgetObserver.onCreateScope(
+      ScopeWidgetContext(widget, _scope!),
+    );
     return _scope!;
   }
 
@@ -233,11 +231,7 @@ mixin ScopeStateMixin<T extends StatefulWidget> on State<T> {
 /// For more information see `InheritedWidget`.
 ///
 class ScopeProvider extends InheritedWidget {
-  const ScopeProvider({
-    Key? key,
-    required this.scope,
-    required Widget child,
-  }) : super(key: key, child: child);
+  const ScopeProvider({super.key, required this.scope, required super.child});
 
   final Scope scope;
 
@@ -246,8 +240,9 @@ class ScopeProvider extends InheritedWidget {
 
     if (scope == null) {
       throw ScopeNotFoundException(
-          '''The scope was not found.The current context does not have a scope.
-          See the ScopeProvider information to propagate the scope to the widget tree.''');
+        '''The scope was not found.The current context does not have a scope.
+          See the ScopeProvider information to propagate the scope to the widget tree.''',
+      );
     }
 
     return scope;

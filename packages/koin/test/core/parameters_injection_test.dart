@@ -1,5 +1,4 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/internal/exceptions.dart';
 import 'package:test/test.dart';
 
 import '../components.dart';
@@ -23,7 +22,8 @@ void main() {
   test('can create a single with parameters', () {
     var app = koinApplication((app) {
       app.module(
-          Module()..singleWithParam<MySingle, int>((s, id) => MySingle(id)));
+        Module()..singleWithParam<MySingle, int>((s, id) => MySingle(id)),
+      );
     });
 
     var a = app.koin.getWithParam<MySingle, int>(42);
@@ -35,10 +35,11 @@ void main() {
     var scopeKey = named('ScopeKey');
 
     var app = koinApplication((app) {
-      app.module(Module()
-        ..scopeWithType(scopeKey, (s) {
+      app.module(
+        Module()..scopeWithType(scopeKey, (s) {
           s.scopedWithParam<MySingle, int>((s, id) => MySingle(id));
-        }));
+        }),
+      );
     });
 
     var scope = app.koin.createScopeWithQualifier('scopeId', scopeKey);
@@ -48,26 +49,30 @@ void main() {
     expect(a.id, 42);
   });
 
-  test('can get a single created with parameters - no need of give it again',
-      () {
-    var app = koinApplication((app) {
-      app.module(
-          Module()..singleWithParam<MySingle, int>((s, id) => MySingle(id)));
-    });
+  test(
+    'can get a single created with parameters - no need of give it again',
+    () {
+      var app = koinApplication((app) {
+        app.module(
+          Module()..singleWithParam<MySingle, int>((s, id) => MySingle(id)),
+        );
+      });
 
-    var a = app.koin.getWithParam<MySingle, int>(42);
-    var a2 = app.koin.get<MySingle>();
-    var a3 = app.koin.get<MySingle>();
+      var a = app.koin.getWithParam<MySingle, int>(42);
+      var a2 = app.koin.get<MySingle>();
+      var a3 = app.koin.get<MySingle>();
 
-    expect(a.id, 42);
-    expect(a2.id, 42);
-    expect(a3.id, 42);
-  });
+      expect(a.id, 42);
+      expect(a2.id, 42);
+      expect(a3.id, 42);
+    },
+  );
 
   test('can create a factories with parameters', () {
     var app = koinApplication((app) {
       app.module(
-          Module()..factoryWithParam<MySingle, int>((s, id) => MySingle(id)));
+        Module()..factoryWithParam<MySingle, int>((s, id) => MySingle(id)),
+      );
     });
 
     var a = app.koin.getWithParam<MySingle, int>(42);
@@ -81,10 +86,11 @@ void main() {
     var scopeKey = named('ScopeKey');
 
     var app = koinApplication((app) {
-      app.module(Module()
-        ..scopeWithType(scopeKey, (s) {
+      app.module(
+        Module()..scopeWithType(scopeKey, (s) {
           s.factoryWithParam<MySingle, int>((s, id) => MySingle(id));
-        }));
+        }),
+      );
     });
 
     var scope = app.koin.createScopeWithQualifier('myScope', scopeKey);
@@ -99,10 +105,13 @@ void main() {
   test('shoud trow a exception when not pass parameters - getWithParams', () {
     var app = koinApplication((app) {
       app.module(
-          Module()..singleWithParam<MySingle, int>((s, id) => MySingle(id)));
+        Module()..singleWithParam<MySingle, int>((s, id) => MySingle(id)),
+      );
     });
 
-    expect(() => app.koin.get<MySingle>(),
-        throwsA(isA<InstanceCreationException>()));
+    expect(
+      () => app.koin.get<MySingle>(),
+      throwsA(isA<InstanceCreationException>()),
+    );
   });
 }

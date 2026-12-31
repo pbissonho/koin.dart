@@ -46,14 +46,40 @@ abstract class InstanceFactory<T> {
     try {
       final parameter = context.parameter;
       koin.loggerObserver.onCreate(this);
-      return beanDefinition.definition.create(parameter, context.scope);
-    } catch (erro) {
-      koin.logger.error('''
-Instance creation error : could not create instance for $beanDefinition: ${erro.toString()}''');
-      throw InstanceCreationException(
-          'Could not create instance for $beanDefinition', erro.toString());
+      return koin.resolutionStack.track(
+        this,
+        context.scope,
+        () => beanDefinition.definition.create(parameter, context.scope),
+      );
+    } on DependencyGraphException {
+      // Already describes the whole path; wrapping it at every level of the
+      // cycle would only bury it.
+      rethrow;
+    } catch (error, stackTrace) {
+      koin.logger.error(
+        'Instance creation error: could not create instance for '
+        '$beanDefinition: $error',
+      );
+      // Keep the original error and stack trace so the failing line inside
+      // the definition stays visible.
+      Error.throwWithStackTrace(
+        InstanceCreationException(
+          'Could not create instance for $beanDefinition',
+          error.toString(),
+          cause: error,
+        ),
+        stackTrace,
+      );
     }
   }
+
+  /// Whether every request gets the same instance (single and scoped
+  /// definitions), as opposed to a new one (factory definitions).
+  ///
+  /// A shared instance cannot be requested while it is being created (a
+  /// circular dependency) and cannot hold shared instances of a scope that
+  /// may be closed before it (a captive dependency).
+  bool get isShared;
 
   ///
   /// Release the held instance (if hold)

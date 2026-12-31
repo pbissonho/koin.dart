@@ -7,9 +7,11 @@ import '../extensions/koin_application_ext.dart';
 void main() {
   test('definition created at start', () {
     var app = koinApplication((app) {
-      app.module(Module()
-        ..single((s) => ComponentA(), createdAtStart: true)
-        ..single((s) => ComponentB(s.get())));
+      app.module(
+        Module()
+          ..single((s) => ComponentA(), createdAtStart: true)
+          ..single((s) => ComponentB(s.get())),
+      );
     });
 
     var defA = app.getBeanDefinition(ComponentA);
@@ -21,9 +23,11 @@ void main() {
 
   test('definition override', () {
     var app = koinApplication((app) {
-      app.module(Module()
-        ..single((s) => ComponentA())
-        ..single((s) => ComponentB(s.get()), override: true));
+      app.module(
+        Module()
+          ..single((s) => ComponentA())
+          ..single((s) => ComponentB(s.get()), override: true),
+      );
     });
 
     var defA = app.getBeanDefinition(ComponentA);

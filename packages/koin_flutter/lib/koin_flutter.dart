@@ -1,3 +1,3 @@
-library koin_flutter;
+library;
 
 export 'src/widget_extension.dart';

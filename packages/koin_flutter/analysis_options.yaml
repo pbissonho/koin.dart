@@ -1,14 +1,9 @@
-include: package:effective_dart/analysis_options.1.2.0.yaml
+include: package:flutter_lints/flutter.yaml
 
-linter:
-  rules:
-    prefer_relative_imports: false
-    prefer_const_literals_to_create_immutable: true
-    sort_constructors_first: true
-    public_member_api_docs: false
-    one_member_abstracts: false  
 analyzer:
   exclude:
-    - test/.test_coverage.dart
-  errors:
-    deprecated_member_use: ignore
+    - build/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true

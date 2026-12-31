@@ -1,3 +1,50 @@
+## 0.15.0
+
+- BREAKING: requires Dart 3.7 or newer.
+- BREAKING: `kt_dart` is no longer a dependency. Public members that exposed
+  `kt_dart` collections now use Dart core collections:
+  `ScopeDefinition.definitions` is a `Set`, `ScopeRegistry.scopeDefinitions`
+  is a `Map`, `Scope.getAllInstanceFactory()` returns a `List` and
+  `Scope.create` takes a `List<Scope>`.
+- `Measure.measureDuration` is generic and returns `MeasureResult<T>`.
+- Moved off pre-release dependencies; lints now come from `package:lints`.
+- Exceptions (`NoBeanDefFoundException`, `InstanceCreationException`, ...)
+  are exported by `package:koin/koin.dart`.
+- `InstanceCreationException` exposes the original error as `cause` and is
+  rethrown with the original stack trace.
+- Fix: `printLogger()` installed a logger that printed nothing.
+- BREAKING: `Level` is now a threshold ordered `debug < info < error < none`;
+  `debug()`, `info()` and `error()` only log at or above the logger level.
+- Fix: the `qualifier` was ignored by `KoinComponent.getWithParam`,
+  `KoinComponent.bind`, `Scope.bind` and `Scope.bindWithParam`.
+- Fix: resolving through a linked scope created factory instances twice and
+  reported creation errors as a missing definition.
+- BREAKING: `getOrNull` returns `null` only when there is no definition;
+  errors thrown while creating the instance now propagate.
+- Fix: `unloadModule` now disposes the instances it removes (runs `onClose`).
+- Fix: `ScopeObserver`s registered with `withScopeObserver` are notified.
+- Fix: `ProviderDefinition.binds` no longer modifies (or fails on a const)
+  list passed to it.
+- `createdAtStart` on `factory` and `factoryWithParam` is deprecated: it never
+  had an effect.
+- Fix: definitions and scopes are keyed by `Type` instead of the type's name,
+  so same-named classes from different libraries no longer collide.
+  BREAKING: `TypeQualifier` compares the type and never equals a
+  `StringQualifier`; `ScopeRegistry.scopeDefinitions` is keyed by `Qualifier`.
+- New: circular dependencies throw `CircularDependencyException` with the
+  full path (e.g. `A -> B -> A`) instead of overflowing the stack. Factories
+  may still resolve themselves recursively.
+- Fix: instances are disposed in reverse creation order, child scopes before
+  the root scope, and a single bound to several types is disposed once.
+- New, BREAKING: captive dependencies throw `CaptiveDependencyException`. A
+  single or scoped instance may only receive shared instances of its own
+  scope or of the scopes it is linked to; holding an instance of a scope that
+  can close first (e.g. a root single using `getScope(id).get()`) is now an
+  error. Turn the check off with `KoinApplication.allowCaptiveDependencies()`.
+- Perf: log messages are only built when their level is enabled. With
+  logging off, creating an instance no longer formats its definition, which
+  makes resolution and container setup faster.
+
 
 ## 0.15.0-nullsafety.0 
 

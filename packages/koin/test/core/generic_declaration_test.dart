@@ -1,11 +1,14 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/internal/exceptions.dart';
 import 'package:test/test.dart';
 
 void main() {
-  var currentModule = module()
-    ..single((s) => List<String>.of(['a string']), qualifier: named('strings'))
-    ..single((s) => List<int>.of([42]), qualifier: named('ints'));
+  var currentModule =
+      module()
+        ..single(
+          (s) => List<String>.of(['a string']),
+          qualifier: named('strings'),
+        )
+        ..single((s) => List<int>.of([42]), qualifier: named('ints'));
 
   test('declare and retrieve generic definitions', () {
     var koin = createKoin(currentModule);
@@ -20,8 +23,10 @@ void main() {
   test('declare and not retrieve generic definitions', () {
     var koin = createKoin(currentModule);
 
-    expect(() => koin.get<List<String>>(),
-        throwsA((value) => value is NoBeanDefFoundException));
+    expect(
+      () => koin.get<List<String>>(),
+      throwsA((value) => value is NoBeanDefFoundException),
+    );
   });
 }
 

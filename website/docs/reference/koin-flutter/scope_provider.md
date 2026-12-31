@@ -44,8 +44,8 @@ class _FirstPageState extends State<FirstPage> with ScopeStateMixin {
             Center(
               child: Text(bloc.value.toString()),
             ),
-            FlatButton(
-              color: Colors.red,
+            TextButton(
+              style: TextButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () {
                 Navigator.push(context,
                     MaterialPageRoute(builder: (BuildContext context) {

@@ -1,0 +1,8 @@
+include: ../analysis_options.yaml
+
+analyzer:
+  language:
+    # Disabled for tests only: `named('A')` cannot infer its unused type
+    # argument, which would flag almost every test. To be revisited when the
+    # qualifier API is split into `named(String)` and `qualifier<T>()`.
+    strict-inference: false

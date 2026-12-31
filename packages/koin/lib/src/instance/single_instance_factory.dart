@@ -25,18 +25,27 @@ import 'instance_factory.dart';
 /// Single definition Instance holder
 ///
 class SingleInstanceFactory<T> extends InstanceFactory<T> {
-  SingleInstanceFactory(Koin koin, ProviderDefinition<T> beanDefinition)
-      : super(koin: koin, beanDefinition: beanDefinition);
+  /// Called once, right after the instance has been created.
+  final void Function(InstanceFactory<Object?> factory)? onCreated;
+
+  SingleInstanceFactory(
+    Koin koin,
+    ProviderDefinition<T> beanDefinition, {
+    this.onCreated,
+  }) : super(koin: koin, beanDefinition: beanDefinition);
 
   T? _state;
 
   bool get created => _state != null;
 
   @override
+  bool get isShared => true;
+
+  @override
   void dispose() {
     if (created) {
       if (_state != null) {
-        beanDefinition.onDispose.runCallback(_state!);
+        beanDefinition.onDispose.runCallback(_state as T);
       }
     } else {
       beanDefinition.onDispose.runCallbackUninitializedValue();
@@ -51,15 +60,18 @@ class SingleInstanceFactory<T> extends InstanceFactory<T> {
     final created = super.createState(context);
     if (created == null) {
       throw IllegalStateException(
-          "Single instance created couldn't return value");
+        "Single instance created couldn't return value",
+      );
     }
     return created;
   }
 
   @override
   T get(InstanceContext context) {
+    koin.resolutionStack.checkCapture(this, context.scope);
     if (!created) {
       _state = createState(context);
+      onCreated?.call(this);
     }
     return _state!;
   }

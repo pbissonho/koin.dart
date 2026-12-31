@@ -1,14 +1,14 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/internal/exceptions.dart';
 import 'package:test/test.dart';
 
 import '../components.dart';
 
 void main() {
   test('can declare a single on the fly', () {
-    var koin = koinApplication((app) {
-      app.printLogger();
-    }).koin;
+    var koin =
+        koinApplication((app) {
+          app.printLogger();
+        }).koin;
 
     var a = ComponentA();
 
@@ -16,10 +16,11 @@ void main() {
   });
 
   test('not can declare a single on the fly', () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()..single((s) => ComponentA()))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(module()..single((s) => ComponentA()))
+            .koin;
 
     var a = ComponentA();
 
@@ -27,10 +28,11 @@ void main() {
   });
 
   test('can declare and override a single on the fly', () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()..single((s) => MySingle(1)))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(module()..single((s) => MySingle(1)))
+            .koin;
 
     var a = MySingle(2);
 
@@ -38,31 +40,35 @@ void main() {
     expect(2, koin.get<MySingle>().id);
   });
 
-  test('''
+  test(
+    '''
 Not can declare and override a single on the fly when override is set to false''',
-      () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()..single((s) => MySingle(1)))
-        .koin;
+    () {
+      var koin =
+          KoinApplication()
+              .printLogger()
+              .module(module()..single((s) => MySingle(1)))
+              .koin;
 
-    var a = MySingle(2);
+      var a = MySingle(2);
 
-    try {
-      koin.declare(a, override: false);
-      fail('shoud trow a exception');
-    } catch (error) {
-      print(error.toString());
-    }
+      try {
+        koin.declare(a, override: false);
+        fail('shoud trow a exception');
+      } catch (error) {
+        print(error.toString());
+      }
 
-    expect(1, koin.get<MySingle>().id);
-  });
+      expect(1, koin.get<MySingle>().id);
+    },
+  );
 
   test('can declare a single with qualifier on the fly', () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()..single<ComponentA>((s) => ComponentA()))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(module()..single<ComponentA>((s) => ComponentA()))
+            .koin;
 
     var a = ComponentA();
     koin.declare(a, qualifier: named('another_a'));
@@ -76,12 +82,15 @@ Not can declare and override a single on the fly when override is set to false''
   });
 
   test('can declare and override a single with qualifier on the fly', () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()
-          ..single((s) => ComponentA())
-          ..single((s) => ComponentA(), qualifier: named('another_a')))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(
+              module()
+                ..single((s) => ComponentA())
+                ..single((s) => ComponentA(), qualifier: named('another_a')),
+            )
+            .koin;
 
     var a = ComponentA();
     koin.declare(a, qualifier: named('another_a'), override: true);
@@ -92,10 +101,11 @@ Not can declare and override a single on the fly when override is set to false''
   });
 
   test('can declare a single with secondary type on the fly', () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()..single((s) => ComponentA()))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(module()..single((s) => ComponentA()))
+            .koin;
 
     var a = Component1();
     koin.declare<Component1>(a, secondaryTypes: [ComponentInterface1]);
@@ -105,10 +115,11 @@ Not can declare and override a single on the fly when override is set to false''
   });
 
   test('can declare and override a single with secondary type on the fly', () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()..single((s) => ComponentA()))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(module()..single((s) => ComponentA()))
+            .koin;
 
     var a = Component1();
     var b = Component1();
@@ -121,13 +132,15 @@ Not can declare and override a single on the fly when override is set to false''
   });
 
   test('can declare a scoped on the fly', () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()
-          ..scopeWithType(named('Session'), (scope) {
-            scope.scoped((s) => ComponentB(s.get()));
-          }))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(
+              module()..scopeWithType(named('Session'), (scope) {
+                scope.scoped((s) => ComponentB(s.get()));
+              }),
+            )
+            .koin;
 
     var a = ComponentA();
 
@@ -139,10 +152,11 @@ Not can declare and override a single on the fly when override is set to false''
   });
 
   test("can't declare a scoped-single on the fly", () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()..scopeWithType(named('Session'), (scope) {}))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(module()..scopeWithType(named('Session'), (scope) {}))
+            .koin;
 
     var a = ComponentA();
 
@@ -150,14 +164,17 @@ Not can declare and override a single on the fly when override is set to false''
     session1.declare(a, secondaryTypes: []);
 
     expect(
-        () => koin.get<ComponentA>(), throwsA(isA<NoBeanDefFoundException>()));
+      () => koin.get<ComponentA>(),
+      throwsA(isA<NoBeanDefFoundException>()),
+    );
   });
 
   test("can't declare a other scoped on the fly", () {
-    var koin = KoinApplication()
-        .printLogger()
-        .module(module()..scopeWithType(named('Session'), (scope) {}))
-        .koin;
+    var koin =
+        KoinApplication()
+            .printLogger()
+            .module(module()..scopeWithType(named('Session'), (scope) {}))
+            .koin;
 
     var a = ComponentA();
 
@@ -166,7 +183,9 @@ Not can declare and override a single on the fly when override is set to false''
 
     session1.declare(a, secondaryTypes: []);
 
-    expect(() => session2.get<ComponentA>(),
-        throwsA(isA<NoBeanDefFoundException>()));
+    expect(
+      () => session2.get<ComponentA>(),
+      throwsA(isA<NoBeanDefFoundException>()),
+    );
   });
 }

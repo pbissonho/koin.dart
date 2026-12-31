@@ -92,7 +92,17 @@ class KoinApplication {
   /// Set Koin to use [PrintLogger], by default at [Level.INFO]
   ///
   KoinApplication printLogger({Level level = Level.info}) {
-    logger(Logger.empty(level));
+    logger(Logger.print(level));
+    return this;
+  }
+
+  /// Allows a single or scoped instance to hold a shared instance of a scope
+  /// that can be closed before it (a captive dependency).
+  ///
+  /// By default this throws a [CaptiveDependencyException]. Only use it if
+  /// you manage those lifetimes yourself.
+  KoinApplication allowCaptiveDependencies() {
+    koin.resolutionStack.checksCaptiveDependencies = false;
     return this;
   }
 
@@ -135,7 +145,8 @@ class KoinApplication {
 /// @author Arnaud Giuliani
 ///
 KoinApplication koinApplication(
-    void Function(KoinApplication app) appDeclaration) {
+  void Function(KoinApplication app) appDeclaration,
+) {
   var koinApplication = KoinApplication.init();
   appDeclaration(koinApplication);
   koinApplication.koin.createContextIfNeeded();

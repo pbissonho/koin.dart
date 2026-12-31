@@ -248,6 +248,41 @@ a.scope.linkTo(b.scope);
 expect(a.scope.get<C>(), b.scope.get<C>());
 ```
 
+### Captive dependencies
+
+A single or scoped instance keeps what it receives for as long as it lives. If it receives a shared instance of a scope that is closed before it, it keeps a disposed object: a *captive dependency*.
+
+Koin prevents this. While a single or scoped instance of a scope is created, it may only receive shared instances of that scope or of the scopes it is linked to (the root scope, and the scopes passed to `linkTo()`). Otherwise Koin throws a `CaptiveDependencyException` that names both types and both scopes:
+
+```dart
+module()
+  // A root single would keep the session's ComponentA after the session closes.
+  ..single((s) => ComponentB(s.getScope('session').get()))
+  ..scope<Session>((s) {
+    s.scoped((s) => ComponentA());
+  });
+
+koin.createScope<Session>('session');
+koin.get<ComponentB>(); // throws CaptiveDependencyException
+```
+
+To fix it, choose one of:
+
+* declare `ComponentB` in the same scope (`scoped`), so both live and die together;
+* declare `ComponentB` as a `factory`, so nobody keeps it longer than the caller;
+* link the scopes with `linkTo()` when the captured scope really outlives the holder.
+
+The check also follows factories created in between: a root single that gets a factory instance holding a scoped instance is reported too.
+
+If you manage those lifetimes yourself, turn the check off:
+
+```dart
+startKoin((app) {
+  app.allowCaptiveDependencies();
+  app.module(myModule);
+});
+```
+
 ### Scope callback -- TODO
 
 

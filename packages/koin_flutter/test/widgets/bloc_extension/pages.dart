@@ -35,6 +35,8 @@ final fisrtPage = UniqueKey();
 final secondPageKey = UniqueKey();
 
 class ScopeWidget extends StatefulWidget with HotRestartScopeMixin {
+  const ScopeWidget({super.key});
+
   @override
   ScopeWidgetState createState() => ScopeWidgetState();
 
@@ -60,10 +62,15 @@ class ScopeWidgetState extends State<ScopeWidget> with ScopeStateMixin {
         key: buttonKey,
         child: Icon(Icons.add),
         onTap: () {
-          Navigator.pushAndRemoveUntil(context,
-              MaterialPageRoute(builder: (context) {
-            return SecondPage();
-          }), (t) => false);
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) {
+                return SecondPage();
+              },
+            ),
+            (t) => false,
+          );
         },
       ),
     );
@@ -71,6 +78,8 @@ class ScopeWidgetState extends State<ScopeWidget> with ScopeStateMixin {
 }
 
 class WidgetNotUseScope extends StatefulWidget with HotRestartScopeMixin {
+  const WidgetNotUseScope({super.key});
+
   @override
   WidgetNotUseScopeState createState() => WidgetNotUseScopeState();
 
@@ -89,10 +98,15 @@ class WidgetNotUseScopeState extends State<WidgetNotUseScope>
         key: buttonKey,
         child: Icon(Icons.add),
         onTap: () {
-          Navigator.pushAndRemoveUntil(context,
-              MaterialPageRoute(builder: (context) {
-            return SecondPage();
-          }), (router) => false);
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) {
+                return SecondPage();
+              },
+            ),
+            (router) => false,
+          );
         },
       ),
     );
@@ -100,6 +114,8 @@ class WidgetNotUseScopeState extends State<WidgetNotUseScope>
 }
 
 class SecondPage extends StatefulWidget {
+  const SecondPage({super.key});
+
   @override
   _SecondPageState createState() => _SecondPageState();
 }
@@ -109,18 +125,14 @@ class _SecondPageState extends State<SecondPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: secondPageKey,
-      body: Container(
-        child: Column(
-          children: <Widget>[
-            Text("Test"),
-          ],
-        ),
-      ),
+      body: Column(children: <Widget>[Text("Test")]),
     );
   }
 }
 
 class UseScopeWidget extends StatefulWidget with HotRestartScopeMixin {
+  const UseScopeWidget({super.key});
+
   @override
   UseScopeWidgetState createState() => UseScopeWidgetState(scope.get<Bloc>());
 
@@ -142,10 +154,15 @@ class UseScopeWidgetState extends State<UseScopeWidget> with ScopeStateMixin {
         key: buttonKey,
         child: Icon(Icons.add),
         onTap: () {
-          Navigator.pushAndRemoveUntil(context,
-              MaterialPageRoute(builder: (context) {
-            return SecondPage();
-          }), (t) => false);
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) {
+                return SecondPage();
+              },
+            ),
+            (t) => false,
+          );
         },
       ),
     );
@@ -153,6 +170,8 @@ class UseScopeWidgetState extends State<UseScopeWidget> with ScopeStateMixin {
 }
 
 class UseScopeExtensionWidget extends StatefulWidget {
+  const UseScopeExtensionWidget({super.key});
+
   @override
   UseScopeExtensionWidgetState createState() => UseScopeExtensionWidgetState();
 }
@@ -182,10 +201,15 @@ class UseScopeExtensionWidgetState extends State<UseScopeExtensionWidget> {
         key: buttonKey,
         child: Icon(Icons.add),
         onTap: () {
-          Navigator.pushAndRemoveUntil(context,
-              MaterialPageRoute(builder: (context) {
-            return SecondPage();
-          }), (t) => false);
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) {
+                return SecondPage();
+              },
+            ),
+            (t) => false,
+          );
         },
       ),
     );

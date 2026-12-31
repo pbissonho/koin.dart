@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import '../internal/exceptions.dart';
-import 'package:kt_dart/kt.dart';
+import 'package:collection/collection.dart';
 
 import '../koin_dart.dart';
 import '../module.dart';
@@ -32,8 +32,9 @@ class ScopeRegistry {
 
   @protected
   @visibleForTesting
-  KtHashMap<String, ScopeDefinition> scopeDefinitions = KtHashMap.empty();
-  final _scopes = KtHashMap<String, Scope>.empty();
+  Map<Qualifier, ScopeDefinition> scopeDefinitions =
+      <Qualifier, ScopeDefinition>{};
+  final _scopes = <String, Scope>{};
 
   Scope? _rootScope;
   Scope get rootScope => _rootScope!;
@@ -42,7 +43,7 @@ class ScopeRegistry {
   int size() {
     return scopeDefinitions.values
         .map<int>((scopeDefinition) => scopeDefinition.size())
-        .sum();
+        .sum;
   }
 
   ScopeRegistry(this.koin);
@@ -74,24 +75,25 @@ class ScopeRegistry {
 
   void declareInstances(ScopeDefinition scopeDefinition) {
     _scopes.values
-        .filter((it) => it.scopeDefinition == scopeDefinition)
+        .where((it) => it.scopeDefinition == scopeDefinition)
         .forEach((it) => it.loadDefinitions(scopeDefinition));
   }
 
   void declareDefinitions(ScopeDefinition definition) {
-    if (scopeDefinitions.containsKey(definition.qualifier.value)) {
+    if (scopeDefinitions.containsKey(definition.qualifier)) {
       mergeDefinitions(definition);
     } else {
-      scopeDefinitions[definition.qualifier.value] = definition.copy();
+      scopeDefinitions[definition.qualifier] = definition.copy();
     }
   }
 
   void mergeDefinitions(ScopeDefinition definition) {
-    final existing = scopeDefinitions[definition.qualifier.value];
+    final existing = scopeDefinitions[definition.qualifier];
 
     if (existing == null) {
       throw IllegalStateException(
-          "Scope definition '$definition' not found in $scopeDefinitions");
+        "Scope definition '$definition' not found in $scopeDefinitions",
+      );
     }
 
     definition.definitions.forEach(existing.save);
@@ -99,13 +101,15 @@ class ScopeRegistry {
 
   void createRootScopeDefinition() {
     final scopeDefinition = ScopeDefinition.root();
-    scopeDefinitions[ScopeDefinition.rootScopeQualifier.value] =
-        scopeDefinition;
+    scopeDefinitions[ScopeDefinition.rootScopeQualifier] = scopeDefinition;
   }
 
   void createRootScope() {
     _rootScope ??= createScope(
-        ScopeDefinition.rootScopeId, ScopeDefinition.rootScopeQualifier, null);
+      ScopeDefinition.rootScopeId,
+      ScopeDefinition.rootScopeQualifier,
+      null,
+    );
   }
 
   Scope? getScopeOrNull(String scopeId) {
@@ -115,37 +119,45 @@ class ScopeRegistry {
   Scope createScope(String scopeId, Qualifier qualifier, dynamic source) {
     if (_scopes.containsKey(scopeId)) {
       throw ScopeAlreadyCreatedException(
-          "Scope with id '$scopeId' is already created");
+        "Scope with id '$scopeId' is already created",
+      );
     }
 
-    final scopeDefinition = scopeDefinitions[qualifier.value];
+    final scopeDefinition = scopeDefinitions[qualifier];
 
     if (scopeDefinition != null) {
-      final createdScope =
-          createScopeWithDefinition(scopeId, scopeDefinition, source);
+      final createdScope = createScopeWithDefinition(
+        scopeId,
+        scopeDefinition,
+        source,
+      );
       _scopes[scopeId] = createdScope;
+      for (final observer in koin.scopeObservers) {
+        observer.onCreate(createdScope);
+      }
 
       return createdScope;
     } else {
       throw NoScopeDefFoundException(
-          "No Scope Definition found for qualifer '${qualifier.value}'");
+        "No Scope Definition found for qualifer '${qualifier.value}'",
+      );
     }
   }
 
   Scope createScopeWithDefinition(
-      String scopeId, ScopeDefinition scopeDefinition, dynamic source) {
+    String scopeId,
+    ScopeDefinition scopeDefinition,
+    dynamic source,
+  ) {
     final scope = Scope(
-        id: scopeId,
-        scopeDefinition: scopeDefinition,
-        koin: koin,
-        source: source);
+      id: scopeId,
+      scopeDefinition: scopeDefinition,
+      koin: koin,
+      source: source,
+    );
 
-    KtList<Scope> links;
-    if (_rootScope == null) {
-      links = emptyList();
-    } else {
-      links = listOf(_rootScope!);
-    }
+    final root = _rootScope;
+    final links = <Scope>[if (root != null) root];
     scope.create(links);
     return scope;
   }
@@ -155,7 +167,11 @@ class ScopeRegistry {
   }
 
   void deleteScope(Scope scope) {
-    _scopes.remove(scope.id);
+    if (_scopes.remove(scope.id) != null) {
+      for (final observer in koin.scopeObservers) {
+        observer.onClose(scope);
+      }
+    }
   }
 
   void close() {
@@ -165,10 +181,12 @@ class ScopeRegistry {
     _rootScope = null;
   }
 
+  /// Clears every scope, the most recently created first, so child scopes
+  /// are cleared before the root scope their instances may depend on.
   void clearScopes() {
-    _scopes.values.forEach((scope) {
+    for (final scope in _scopes.values.toList().reversed) {
       scope.clear();
-    });
+    }
   }
 
   void unloadModules(Iterable<Module> modules) {
@@ -185,15 +203,15 @@ class ScopeRegistry {
   void unloadDefinitions(ScopeDefinition scopeDefinition) {
     unloadInstances(scopeDefinition);
     scopeDefinitions.values
-        .firstOrNull((it) => it == scopeDefinition)
+        .firstWhereOrNull((it) => it == scopeDefinition)
         ?.unloadDefinitions(scopeDefinition);
   }
 
   void unloadInstances(ScopeDefinition scopeDefinition) {
-    _scopes.values
-        .filter((it) => it.scopeDefinition == scopeDefinition)
-        .forEach((it) {
-      it.disposeInstances(scopeDefinition);
-    });
+    _scopes.values.where((it) => it.scopeDefinition == scopeDefinition).forEach(
+      (it) {
+        it.disposeInstances(scopeDefinition);
+      },
+    );
   }
 }

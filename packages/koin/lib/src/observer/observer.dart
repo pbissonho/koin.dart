@@ -9,8 +9,8 @@ abstract class ScopeObserver {
 }
 
 abstract class InstanceObserver {
-  void onCreate(InstanceFactory instanceFactory);
-  void onDispose(InstanceFactory instanceFactory);
+  void onCreate(InstanceFactory<Object?> instanceFactory);
+  void onDispose(InstanceFactory<Object?> instanceFactory);
   void onResolve(String type, String duration);
 }
 
@@ -20,10 +20,12 @@ class LoggerObserver implements InstanceObserver {
   LoggerObserver(this._koin);
 
   @override
-  void onDispose(InstanceFactory instanceFactory) {
-    _koin.logger.isAtdebug(
-        '''| dispose instance for ${instanceFactory.beanDefinition}''',
-        Level.debug);
+  void onDispose(InstanceFactory<Object?> instanceFactory) {
+    // Check the level first: describing the definition is not free.
+    if (!_koin.logger.isAt(Level.debug)) return;
+    _koin.logger.debug(
+      '| dispose instance for ${instanceFactory.beanDefinition}',
+    );
   }
 
   @override
@@ -32,9 +34,12 @@ class LoggerObserver implements InstanceObserver {
   }
 
   @override
-  void onCreate(InstanceFactory instanceFactory) {
-    _koin.logger.isAtdebug(
-        '''| create instance for ${instanceFactory.beanDefinition}''',
-        Level.debug);
+  void onCreate(InstanceFactory<Object?> instanceFactory) {
+    // Called on every instance creation: check the level before building the
+    // message.
+    if (!_koin.logger.isAt(Level.debug)) return;
+    _koin.logger.debug(
+      '| create instance for ${instanceFactory.beanDefinition}',
+    );
   }
 }

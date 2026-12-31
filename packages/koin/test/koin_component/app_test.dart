@@ -1,5 +1,4 @@
 import 'package:koin/koin.dart';
-import 'package:koin/src/koin_component.dart';
 import 'package:test/test.dart';
 
 class TaskViewInterface {}
@@ -52,12 +51,15 @@ class CounterAppMixinWithParams with KoinComponentMixin {
 void main() {
   group(('without parameters'), () {
     test('can run KoinComponentMixin app', () {
-      var koin = startKoin((appX) {
-        appX.printLogger();
-        appX.module(Module()
-          ..single((s) => TaskView()).bind<TaskViewInterface>()
-          ..single((s) => TaskPresenter(s.get())));
-      }).koin;
+      var koin =
+          startKoin((appX) {
+            appX.printLogger();
+            appX.module(
+              Module()
+                ..single((s) => TaskView()).bind<TaskViewInterface>()
+                ..single((s) => TaskPresenter(s.get())),
+            );
+          }).koin;
 
       var myApp = MyAppMixin();
       expect(myApp.taskPresenter.view, myApp.tasksView);
@@ -66,12 +68,15 @@ void main() {
     });
 
     test('can bind with KoinComponentMixin', () {
-      var koin = startKoin((appX) {
-        appX.printLogger();
-        appX.module(Module()
-          ..single((s) => TaskView()).bind<TaskViewInterface>()
-          ..single((s) => TaskPresenter(s.get())));
-      }).koin;
+      var koin =
+          startKoin((appX) {
+            appX.printLogger();
+            appX.module(
+              Module()
+                ..single((s) => TaskView()).bind<TaskViewInterface>()
+                ..single((s) => TaskPresenter(s.get())),
+            );
+          }).koin;
 
       var myApp = MyAppMixin();
       expect(myApp.testBind(), koin.bind<TaskViewInterface, TaskView>());
@@ -79,12 +84,15 @@ void main() {
     });
 
     test('shoud get same koin instance', () {
-      var koin = startKoin((appX) {
-        appX.printLogger();
-        appX.module(Module()
-          ..single((s) => TaskView()).bind<TaskViewInterface>()
-          ..single((s) => TaskPresenter(s.get())));
-      }).koin;
+      var koin =
+          startKoin((appX) {
+            appX.printLogger();
+            appX.module(
+              Module()
+                ..single((s) => TaskView()).bind<TaskViewInterface>()
+                ..single((s) => TaskPresenter(s.get())),
+            );
+          }).koin;
 
       var myApp = MyAppMixin();
       expect(myApp.getKoin(), koin);
@@ -94,12 +102,16 @@ void main() {
 
   group('withParams', () {
     test('can run KoinComponentMixin app - withParams', () {
-      var koin = startKoin((appX) {
-        appX.printLogger();
-        appX.module(Module()
-          ..factoryWithParam<Counter, int>((s, value) => Counter(value))
-              .bind<CounterInterface>());
-      }).koin;
+      var koin =
+          startKoin((appX) {
+            appX.printLogger();
+            appX.module(
+              Module()
+                ..factoryWithParam<Counter, int>(
+                  (s, value) => Counter(value),
+                ).bind<CounterInterface>(),
+            );
+          }).koin;
 
       var myApp = CounterAppMixinWithParams();
       expect(myApp.counter.value, 10);
@@ -108,12 +120,16 @@ void main() {
     });
 
     test('can bind with KoinComponentMixin', () {
-      var koin = startKoin((appX) {
-        appX.printLogger();
-        appX.module(Module()
-          ..factoryWithParam<Counter, int>((s, value) => Counter(value))
-              .bind<CounterInterface>());
-      }).koin;
+      var koin =
+          startKoin((appX) {
+            appX.printLogger();
+            appX.module(
+              Module()
+                ..factoryWithParam<Counter, int>(
+                  (s, value) => Counter(value),
+                ).bind<CounterInterface>(),
+            );
+          }).koin;
 
       var myApp = CounterAppMixinWithParams();
 
