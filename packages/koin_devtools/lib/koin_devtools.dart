@@ -1,3 +1,3 @@
-library koin_devtools;
+library;
 
 export 'src/widget_dev_tools.dart';

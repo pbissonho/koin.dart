@@ -1,0 +1,7 @@
+# Develop against the packages in this repository instead of the published
+# versions. pub ignores this file when the package is published.
+dependency_overrides:
+  koin:
+    path: ../koin
+  koin_flutter:
+    path: ../koin_flutter

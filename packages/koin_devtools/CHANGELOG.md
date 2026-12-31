@@ -1,3 +1,9 @@
+## Unreleased
+
+- BREAKING: requires Dart 3.7 and Flutter 3.29 or newer.
+- `kt_dart` is no longer a dependency.
+- Fix: compatible with the null-safe versions of koin and koin_flutter.
+
 ## 0.2.2
 
 * Update dependencies

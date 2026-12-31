@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:koin_flutter/internals.dart';
 import 'package:koin/instance_factory.dart';
 import 'package:koin/internals.dart';
-import 'package:kt_dart/kt.dart';
 
 class _DevTools {
   static Map<String, ScopeWidgetContext> koinContextScopes() {
@@ -12,17 +11,23 @@ class _DevTools {
       null,
       KoinContextHandler.get().scopeRegistry.rootScope,
     );
-    scopesMap
-        .addAll(FlutterKoinScopeObserver.scopeWidgetObserver.scopeContexts);
+    scopesMap.addAll(
+      FlutterKoinScopeObserver.scopeWidgetObserver.scopeContexts,
+    );
     return scopesMap;
   }
 }
 
 /// Push a new route with [KoinDevTools] Widget.
 void showDevTools(BuildContext context) {
-  Navigator.push(context, MaterialPageRoute(builder: (BuildContext context) {
-    return KoinDevTools();
-  }));
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (BuildContext context) {
+        return KoinDevTools();
+      },
+    ),
+  );
 }
 
 /// [Widget] that allows you to view or koin scopes.
@@ -31,20 +36,15 @@ void showDevTools(BuildContext context) {
 /// And perform a hot restart of only one scope, the hot restart button will recreate
 /// the scope and rebuild the widget scope.
 class KoinDevTools extends StatelessWidget {
+  const KoinDevTools({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: ThemeData(
-        brightness: Brightness.dark,
-      ),
+      theme: ThemeData(brightness: Brightness.dark),
       home: Scaffold(
-        appBar: AppBar(
-          centerTitle: false,
-          title: Text("Koin DevTools"),
-        ),
-        body: _ScopesListWidget(
-          scopes: _DevTools.koinContextScopes(),
-        ),
+        appBar: AppBar(centerTitle: false, title: Text("Koin DevTools")),
+        body: _ScopesListWidget(scopes: _DevTools.koinContextScopes()),
       ),
     );
   }
@@ -53,7 +53,7 @@ class KoinDevTools extends StatelessWidget {
 class _ScopesListWidget extends StatelessWidget {
   final Map<String, ScopeWidgetContext> scopes;
 
-  const _ScopesListWidget({Key? key, required this.scopes}) : super(key: key);
+  const _ScopesListWidget({required this.scopes});
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +70,10 @@ class _ScopesListWidget extends StatelessWidget {
 class _ScopeCard extends StatefulWidget {
   final ScopeWidgetContext scopeContext;
 
-  const _ScopeCard({Key? key, required this.scopeContext}) : super(key: key);
+  const _ScopeCard({required this.scopeContext});
 
   @override
-  _ScopeCardState createState() => _ScopeCardState();
+  State<_ScopeCard> createState() => _ScopeCardState();
 }
 
 class _ScopeCardState extends State<_ScopeCard> {
@@ -81,90 +81,93 @@ class _ScopeCardState extends State<_ScopeCard> {
   Widget build(BuildContext context) {
     var views = <_FactoryViewer>[];
 
-    widget.scopeContext.scope
-        .getAllInstanceFactory()
-        .dart
-        .forEach((instanceFactory) {
+    widget.scopeContext.scope.getAllInstanceFactory<Object?>().forEach((
+      instanceFactory,
+    ) {
       views.add(_FactoryViewer(instanceFactory, widget.scopeContext.scope));
     });
 
     return ExpandableNotifier(
-        child: Padding(
-      padding: EdgeInsets.all(10),
-      child: ScrollOnExpand(
-        child: Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: <Widget>[
-              ExpandablePanel(
-                theme: ExpandableThemeData(
-                  useInkWell: true,
-                  headerAlignment: ExpandablePanelHeaderAlignment.center,
-                  tapBodyToExpand: true,
-                  tapBodyToCollapse: false,
-                  hasIcon: false,
-                ),
-                collapsed: Text("Collapased"),
-                header: Container(
-                  color: Colors.indigoAccent,
-                  child: Padding(
-                    padding: EdgeInsets.all(10.0),
-                    child: Row(
-                      children: [
-                        ExpandableIcon(
-                          theme: ExpandableThemeData(
-                            expandIcon: Icons.arrow_right,
-                            collapseIcon: Icons.arrow_drop_down,
-                            iconColor: Colors.white,
-                            iconSize: 28.0,
-                            iconRotationAngle: 3.14 / 2,
-                            iconPadding: EdgeInsets.only(right: 5),
-                            hasIcon: false,
+      child: Padding(
+        padding: EdgeInsets.all(10),
+        child: ScrollOnExpand(
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: <Widget>[
+                ExpandablePanel(
+                  theme: ExpandableThemeData(
+                    useInkWell: true,
+                    headerAlignment: ExpandablePanelHeaderAlignment.center,
+                    tapBodyToExpand: true,
+                    tapBodyToCollapse: false,
+                    hasIcon: false,
+                  ),
+                  collapsed: Text("Collapased"),
+                  header: Container(
+                    color: Colors.indigoAccent,
+                    child: Padding(
+                      padding: EdgeInsets.all(10.0),
+                      child: Row(
+                        children: [
+                          ExpandableIcon(
+                            theme: ExpandableThemeData(
+                              expandIcon: Icons.arrow_right,
+                              collapseIcon: Icons.arrow_drop_down,
+                              iconColor: Colors.white,
+                              iconSize: 28.0,
+                              iconRotationAngle: 3.14 / 2,
+                              iconPadding: EdgeInsets.only(right: 5),
+                              hasIcon: false,
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            '${widget.scopeContext.widgetScopeSource?.runtimeType ?? ''}  Id:${widget.scopeContext.scope.id.toString()}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyText1!
-                                .copyWith(color: Colors.white),
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              '${widget.scopeContext.widgetScopeSource?.runtimeType ?? ''}  Id:${widget.scopeContext.scope.id.toString()}',
+                              style: Theme.of(context).textTheme.bodyLarge!
+                                  .copyWith(color: Colors.white),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+                  expanded: ListView.builder(
+                    itemCount: views.length,
+                    shrinkWrap: true,
+                    primary: false,
+                    itemBuilder: (_, index) {
+                      return _InstanceWidget(instanceViewer: views[index]);
+                    },
+                  ),
                 ),
-                expanded: ListView.builder(
-                  itemCount: views.length,
-                  shrinkWrap: true,
-                  primary: false,
-                  itemBuilder: (_, index) {
-                    return _InstanceWidget(instanceViewer: views[index]);
-                  },
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
 
 class _FactoryViewer {
-  final InstanceFactory _instanceFactory;
+  final InstanceFactory<Object?> _instanceFactory;
   final Scope _scope;
-  ProviderDefinition get _beanDefinition => _instanceFactory.beanDefinition;
+  ProviderDefinition<Object?> get _beanDefinition =>
+      _instanceFactory.beanDefinition;
   String get instanceToString {
-    if (_instanceFactory is FactoryInstanceFactory)
+    if (_instanceFactory is FactoryInstanceFactory) {
       return "The instance is not stored.";
+    }
     return _instanceFactory
-        .get(InstanceContext(
+        .get(
+          InstanceContext(
             koin: _instanceFactory.koin,
             scope: _scope,
-            parameter: emptyParameter()))
+            parameter: emptyParameter(),
+          ),
+        )
         .toString();
   }
 
@@ -183,8 +186,7 @@ class _FactoryViewer {
 class _InstanceWidget extends StatelessWidget {
   final _FactoryViewer instanceViewer;
 
-  const _InstanceWidget({Key? key, required this.instanceViewer})
-      : super(key: key);
+  const _InstanceWidget({required this.instanceViewer});
 
   @override
   Widget build(BuildContext context) {
@@ -203,21 +205,24 @@ class _InstanceWidget extends StatelessWidget {
 }
 
 Future<void> _showFactoryViewerDialog(
-    context, _FactoryViewer factoryViewer) async {
-  showDialog<_FactoryViewer>(
-      context: context,
-      builder: (BuildContext context) {
-        return SimpleDialog(
-          contentPadding: EdgeInsets.all(18),
-          title: Center(child: Text(factoryViewer.primaryType.toString())),
-          children: <Widget>[
-            Text("Qualifier: ${factoryViewer.qualifier}"),
-            Text(
-              "State: ${factoryViewer.instanceToString}",
-              textAlign: TextAlign.left,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        );
-      });
+  BuildContext context,
+  _FactoryViewer factoryViewer,
+) async {
+  await showDialog<void>(
+    context: context,
+    builder: (BuildContext context) {
+      return SimpleDialog(
+        contentPadding: EdgeInsets.all(18),
+        title: Center(child: Text(factoryViewer.primaryType.toString())),
+        children: <Widget>[
+          Text("Qualifier: ${factoryViewer.qualifier}"),
+          Text(
+            "State: ${factoryViewer.instanceToString}",
+            textAlign: TextAlign.left,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      );
+    },
+  );
 }
