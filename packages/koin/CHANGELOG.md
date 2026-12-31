@@ -1,4 +1,4 @@
-## Unreleased
+## 0.15.0
 
 - BREAKING: requires Dart 3.7 or newer.
 - BREAKING: `kt_dart` is no longer a dependency. Public members that exposed

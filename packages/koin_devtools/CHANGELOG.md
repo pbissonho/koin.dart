@@ -1,4 +1,4 @@
-## Unreleased
+## 0.3.0
 
 - BREAKING: requires Dart 3.7 and Flutter 3.29 or newer.
 - `kt_dart` is no longer a dependency.

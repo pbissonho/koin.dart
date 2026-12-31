@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.0
 
 - BREAKING: requires Dart 3.7 or newer.
 - Supports bloc 8.1 and 9.

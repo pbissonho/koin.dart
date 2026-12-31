@@ -287,7 +287,3 @@ Want to help or share a proposal about Koin? problem on a specific feature?
 ## Credits
 
 - [Arnaud Giuliani](https://github.com/arnaudgiuliani) and all contributors to the [original Koin](https://github.com/InsertKoinIO/koin) version written in Kotlin.
-
-## Dependencies
-
-- [Kt.dart](https://pub.dev/packages/kt_dart) port by [Pascal Welsch](https://github.com/passsy)

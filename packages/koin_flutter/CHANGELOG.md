@@ -1,4 +1,4 @@
-## Unreleased
+## 0.11.0
 
 - BREAKING: requires Dart 3.7 and Flutter 3.29 or newer.
 - Fix: `bind` and `bindWithParam` ignored the `qualifier` in widgets.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.13.0
 
 - BREAKING: requires Dart 3.7 or newer.
 - `kt_dart` and `pedantic` are no longer dependencies; lints come from
