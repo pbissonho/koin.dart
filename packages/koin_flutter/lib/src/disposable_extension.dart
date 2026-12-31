@@ -48,13 +48,17 @@ extension DisposableModuleExtension on Module {
     bool createdAtStart = false,
     bool override = false,
   }) {
-    var beanDefinition = single<T>(create,
-        qualifier: qualifier,
-        createdAtStart: createdAtStart,
-        override: override);
+    var beanDefinition = single<T>(
+      create,
+      qualifier: qualifier,
+      createdAtStart: createdAtStart,
+      override: override,
+    );
 
-    beanDefinition.onClose((bloc) => bloc.dispose(),
-        onDisposeUnitialized: () {});
+    beanDefinition.onClose(
+      (bloc) => bloc.dispose(),
+      onDisposeUnitialized: () {},
+    );
     return beanDefinition;
   }
 
@@ -82,12 +86,16 @@ extension DisposableModuleExtension on Module {
     bool createdAtStart = false,
     bool override = false,
   }) {
-    final beanDefinition = scopeOne<T, TScope>(create,
-        qualifier: qualifier,
-        createdAtStart: createdAtStart,
-        override: override);
-    beanDefinition.onClose((value) => value.dispose(),
-        onDisposeUnitialized: () {});
+    final beanDefinition = scopeOne<T, TScope>(
+      create,
+      qualifier: qualifier,
+      createdAtStart: createdAtStart,
+      override: override,
+    );
+    beanDefinition.onClose(
+      (value) => value.dispose(),
+      onDisposeUnitialized: () {},
+    );
     return beanDefinition;
   }
 }
@@ -127,11 +135,16 @@ extension ScopeSetDisposableExtension on ScopeDSL {
     bool createdAtStart = false,
     bool override = false,
   }) {
-    var beanDefinition =
-        scoped<T>(create, qualifier: qualifier, override: override);
+    var beanDefinition = scoped<T>(
+      create,
+      qualifier: qualifier,
+      override: override,
+    );
 
-    beanDefinition.onClose((bloc) => bloc.dispose(),
-        onDisposeUnitialized: () {});
+    beanDefinition.onClose(
+      (bloc) => bloc.dispose(),
+      onDisposeUnitialized: () {},
+    );
     return beanDefinition;
   }
 }

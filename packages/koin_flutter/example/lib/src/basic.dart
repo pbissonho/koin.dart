@@ -27,10 +27,10 @@ class Counter {
 }
 
 class CounterPage extends StatefulWidget {
-  CounterPage({Key? key}) : super(key: key);
+  const CounterPage({super.key});
 
   @override
-  _MyCounterPageState createState() => _MyCounterPageState();
+  State<CounterPage> createState() => _MyCounterPageState();
 }
 
 class _MyCounterPageState extends State<CounterPage> with ScopeStateMixin {
@@ -39,16 +39,14 @@ class _MyCounterPageState extends State<CounterPage> with ScopeStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Counter page"),
-      ),
+      appBar: AppBar(title: Text("Counter page")),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             Text(
               '${counter.counter}',
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
           ],
         ),
