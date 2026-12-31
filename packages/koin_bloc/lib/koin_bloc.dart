@@ -1,3 +1,3 @@
-library koin_bloc;
+library;
 
 export 'src/bloc_extension.dart';

@@ -1,3 +1,9 @@
+## Unreleased
+
+- BREAKING: requires Dart 3.7 or newer.
+- Supports bloc 8.1 and 9.
+- `pedantic` and `test_coverage` are no longer dependencies; lints come from
+  `package:lints`.
 
 ## 0.2.0-nullsafety.1
 

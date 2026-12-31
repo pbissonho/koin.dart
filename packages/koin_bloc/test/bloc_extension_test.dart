@@ -10,9 +10,10 @@ void main() {
   Koin? koin;
 
   setUp(() {
-    koin = startKoin((app) {
-      app.modules([cubitModule, blocModule]);
-    }).koin;
+    koin =
+        startKoin((app) {
+          app.modules([cubitModule, blocModule]);
+        }).koin;
   });
 
   koinTearDown();
@@ -50,14 +51,16 @@ void main() {
         await expectLater(bloc.stream, emits(emitsDone));
       });
 
-      test('the bloc instance is disposed when the scope is closed koin',
-          () async {
-        final scope = koin!.createScope<ScopeKey>('myScope');
-        final bloc = scope.get<CounterCubit>();
-        scope.close();
+      test(
+        'the bloc instance is disposed when the scope is closed koin',
+        () async {
+          final scope = koin!.createScope<ScopeKey>('myScope');
+          final bloc = scope.get<CounterCubit>();
+          scope.close();
 
-        await expectLater(bloc.stream, emits(emitsDone));
-      });
+          await expectLater(bloc.stream, emits(emitsDone));
+        },
+      );
     });
   });
 
@@ -94,14 +97,16 @@ void main() {
         await expectLater(bloc.stream, emits(emitsDone));
       });
 
-      test('the bloc instance is disposed when the scope is closed koin',
-          () async {
-        final scope = koin!.createScope<ScopeKey>('myScope');
-        final bloc = scope.get<CounterBloc>();
-        scope.close();
+      test(
+        'the bloc instance is disposed when the scope is closed koin',
+        () async {
+          final scope = koin!.createScope<ScopeKey>('myScope');
+          final bloc = scope.get<CounterBloc>();
+          scope.close();
 
-        await expectLater(bloc.stream, emits(emitsDone));
-      });
+          await expectLater(bloc.stream, emits(emitsDone));
+        },
+      );
     });
   });
 }

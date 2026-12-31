@@ -19,19 +19,23 @@ extension BlocModuleExtension on Module {
   ///
   /// ```
   ///
-  ProviderDefinition<T> bloc<T extends BlocBase>(
+  ProviderDefinition<T> bloc<T extends BlocBase<Object?>>(
     ProviderCreate<T> create, {
     Qualifier? qualifier,
     bool createdAtStart = false,
     bool override = false,
   }) {
-    final providerDefinition = single<T>(create,
-        qualifier: qualifier,
-        createdAtStart: createdAtStart,
-        override: override);
+    final providerDefinition = single<T>(
+      create,
+      qualifier: qualifier,
+      createdAtStart: createdAtStart,
+      override: override,
+    );
 
-    providerDefinition.onClose((cubit) => cubit.close(),
-        onDisposeUnitialized: () {});
+    providerDefinition.onClose(
+      (cubit) => cubit.close(),
+      onDisposeUnitialized: () {},
+    );
     return providerDefinition;
   }
 
@@ -53,18 +57,22 @@ extension BlocModuleExtension on Module {
   ///```
   /// Module()..scopeOneBloc<LoginCubit, MyScope>((s) => LoginCubit());
   ///```
-  ProviderDefinition<T> scopeOneBloc<T extends BlocBase, TScope>(
+  ProviderDefinition<T> scopeOneBloc<T extends BlocBase<Object?>, TScope>(
     ProviderCreate<T> create, {
     Qualifier? qualifier,
     bool createdAtStart = false,
     bool override = false,
   }) {
-    final providerDefinition = scopeOne<T, TScope>(create,
-        qualifier: qualifier,
-        createdAtStart: createdAtStart,
-        override: override);
-    providerDefinition.onClose((bloc) => bloc.close(),
-        onDisposeUnitialized: () {});
+    final providerDefinition = scopeOne<T, TScope>(
+      create,
+      qualifier: qualifier,
+      createdAtStart: createdAtStart,
+      override: override,
+    );
+    providerDefinition.onClose(
+      (bloc) => bloc.close(),
+      onDisposeUnitialized: () {},
+    );
     return providerDefinition;
   }
 }
@@ -80,17 +88,22 @@ extension ScopeSetCubitExtension on ScopeDSL {
   ///   scope.scopedBloc<LoginCubit>((s) => LoginCubit());
   /// });
   ///```
-  ProviderDefinition<T> scopedBloc<T extends BlocBase>(
+  ProviderDefinition<T> scopedBloc<T extends BlocBase<Object?>>(
     ProviderCreate<T> create, {
     Qualifier? qualifier,
     bool createdAtStart = false,
     bool override = false,
   }) {
-    final providerDefinition =
-        scoped<T>(create, qualifier: qualifier, override: override);
+    final providerDefinition = scoped<T>(
+      create,
+      qualifier: qualifier,
+      override: override,
+    );
 
-    providerDefinition.onClose((bloc) => bloc.close(),
-        onDisposeUnitialized: () {});
+    providerDefinition.onClose(
+      (bloc) => bloc.close(),
+      onDisposeUnitialized: () {},
+    );
     return providerDefinition;
   }
 }
