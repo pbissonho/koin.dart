@@ -22,5 +22,5 @@ A application to demonstrate the Koin in a real application.
  - Loggout
  - Password reset
 
-Code: [Repository](https://github.com/pbissonho/Flutter-Authentication)
+Code: [Repository](https://github.com/pbissonho/Aukin)
 
