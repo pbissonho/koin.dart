@@ -1,3 +1,8 @@
+## Unreleased
+
+- The example runs again on current Android and iOS toolchains, and no longer
+  ships a `pubspec_overrides.yaml` pointing to folders outside the package.
+
 ## 0.11.0
 
 - BREAKING: requires Dart 3.7 and Flutter 3.29 or newer.
