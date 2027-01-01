@@ -1,16 +1,12 @@
 # counter
 
-A new Flutter project.
+Koin with the Bloc library: singles, factories with parameters and scopes bound
+to the life cycle of a `StatefulWidget`.
 
-## Getting Started
+- `lib/src/counter_example.dart`: a page with a single scoped cubit.
+- `lib/src/advanced_counter_example.dart`: several definitions in the same scope
+  and `ScopeProvider` to share the scope with another route.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://flutter.dev/docs/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://flutter.dev/docs/cookbook)
-
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter run
+```

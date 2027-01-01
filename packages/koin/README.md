@@ -212,7 +212,7 @@ dev_dependencies:
 
 ### Basic
 An simple example in Flutter.
-Code: [Repository](https://github.com/pbissonho/koin.dart/tree/master/examples/basic)
+Code: [Repository](https://github.com/pbissonho/koin.dart/tree/master/packages/koin_flutter/example)
 
 ### Counter
 
