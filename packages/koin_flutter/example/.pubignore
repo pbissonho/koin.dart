@@ -1,0 +1,4 @@
+# Only useful inside this repository: it points to the sibling packages.
+# This file replaces .gitignore when publishing, the other ignored files are
+# already covered by ../.gitignore.
+pubspec_overrides.yaml

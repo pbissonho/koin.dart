@@ -9,14 +9,17 @@ abstract class Heater {
 class ElectricHeater implements Heater {
   bool heating = false;
 
+  @override
   void on() {
     heating = true;
   }
 
+  @override
   void off() {
     heating = false;
   }
 
+  @override
   bool isHot() => heating;
 }
 
@@ -29,6 +32,7 @@ class Thermosiphon implements Pump {
 
   Thermosiphon(this.heater);
 
+  @override
   void pump() {
     if (heater.isHot()) {
       print("=> => pumping => =>");
@@ -56,15 +60,17 @@ class CoffeeApp {
   CoffeeApp(this.coffeeMaker);
 }
 
-var coffeeAppModule = Module()
-  ..single((s) => CoffeeMaker(s.get(), s.get()))
-  ..single<Heater>((s) => ElectricHeater())
-  ..single<Pump>((s) => Thermosiphon(s.get()));
+var coffeeAppModule =
+    Module()
+      ..single((s) => CoffeeMaker(s.get(), s.get()))
+      ..single<Heater>((s) => ElectricHeater())
+      ..single<Pump>((s) => Thermosiphon(s.get()));
 
 void main() {
-  var koin = startKoin((app) {
-    app.module(coffeeAppModule);
-  }).koin;
+  var koin =
+      startKoin((app) {
+        app.module(coffeeAppModule);
+      }).koin;
 
   var coffeeShop = CoffeeApp(koin.get());
 

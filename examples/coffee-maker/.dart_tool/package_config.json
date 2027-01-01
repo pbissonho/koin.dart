@@ -2,31 +2,39 @@
   "configVersion": 2,
   "packages": [
     {
+      "name": "collection",
+      "rootUri": "file:///C:/Users/Pedro/AppData/Local/Pub/Cache/hosted/pub.dev/collection-1.19.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.4"
+    },
+    {
       "name": "koin",
       "rootUri": "../../../packages/koin",
       "packageUri": "lib/",
-      "languageVersion": "2.12"
+      "languageVersion": "3.7"
     },
     {
-      "name": "kt_dart",
-      "rootUri": "file:///home/pedro/.pub-cache/hosted/pub.dartlang.org/kt_dart-0.9.0-nullsafety.0",
+      "name": "lints",
+      "rootUri": "file:///C:/Users/Pedro/AppData/Local/Pub/Cache/hosted/pub.dev/lints-6.1.0",
       "packageUri": "lib/",
-      "languageVersion": "2.12"
+      "languageVersion": "3.8"
     },
     {
       "name": "meta",
-      "rootUri": "file:///home/pedro/.pub-cache/hosted/pub.dartlang.org/meta-1.3.0",
+      "rootUri": "file:///C:/Users/Pedro/AppData/Local/Pub/Cache/hosted/pub.dev/meta-1.19.0",
       "packageUri": "lib/",
-      "languageVersion": "2.12"
+      "languageVersion": "3.5"
     },
     {
-      "name": "basic",
+      "name": "coffee_maker",
       "rootUri": "../",
       "packageUri": "lib/",
-      "languageVersion": "2.1"
+      "languageVersion": "3.7"
     }
   ],
-  "generated": "2021-03-06T20:30:14.272055Z",
   "generator": "pub",
-  "generatorVersion": "2.12.0"
+  "generatorVersion": "3.14.3",
+  "flutterRoot": "file:///C:/Users/Pedro/Documents/Codex/2026-12-18/new-chat/flutter",
+  "flutterVersion": "3.50.3",
+  "pubCache": "file:///C:/Users/Pedro/AppData/Local/Pub/Cache"
 }

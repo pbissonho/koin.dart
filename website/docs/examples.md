@@ -5,7 +5,7 @@ title: Flutter Examples
 
 ## Basic
 An extremely simple example in Flutter.
-Code: [Repository](https://github.com/pbissonho/koin.dart/tree/master/examples/basic)
+Code: [Repository](https://github.com/pbissonho/koin.dart/tree/master/packages/koin_flutter/example)
 
 ## Counter
 
